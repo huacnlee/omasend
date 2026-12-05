@@ -23,3 +23,10 @@ redesign was needed: the white outer tile was synthesized by macOS when
 only a legacy ICNS was provided.
 The transparent assets/logo.svg reproduces the emblem as pixel geometry for
 theme-colored application UI; the website header and favicon use the same shape.
+
+icons/papercraft/omasend.svg.tpl: the same pixel mark, its geometry copied
+from assets/logo.svg, as an icon for Omarchy's papercraft set: a dark tile
+with a hard shadow, the mark in the theme's main color. Omarchy fills the
+{{ icon_* }} colors from the current theme and redraws it on every theme
+change. install.sh copies it to ~/.config/omarchy/icons/papercraft/ on
+Omarchy; the Arch package installs it into Omarchy's own set.

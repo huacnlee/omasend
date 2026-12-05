@@ -44,5 +44,8 @@ package() {
     "$pkgdir/usr/share/applications/omasend.desktop"
   install -Dm644 assets/omasend.png \
     "$pkgdir/usr/share/icons/hicolor/1024x1024/apps/omasend.png"
+  # Omarchy's papercraft icon set draws it in the theme's colors.
+  install -Dm644 assets/icons/papercraft/omasend.svg.tpl \
+    "$pkgdir/usr/share/omarchy/icons/papercraft/omasend.svg.tpl"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }
