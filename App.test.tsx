@@ -14,7 +14,7 @@ test("the menu offers the languages and Exit", async () => {
   await app.waitFor("Exit");
   // The languages are a submenu, opened by hovering its row.
   await app.hover("Language");
-  for (const item of ["English", "简体中文"]) {
+  for (const item of ["English", "简体中文", "Português (Brasil)"]) {
     await app.waitFor(item);
   }
 });

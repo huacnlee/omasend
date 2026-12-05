@@ -3,6 +3,7 @@ Type=Application
 Name=Omasend
 Comment=Send files and text to nearby LocalSend devices
 Comment[zh_CN]=向附近的 LocalSend 设备发送文件和文字
+Comment[pt_BR]=Envie arquivos e textos para dispositivos LocalSend próximos
 Exec=omasend
 Icon=omasend
 Terminal=false

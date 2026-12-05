@@ -32,6 +32,18 @@ export function t(key: string): string {
   return Omasend.text(key);
 }
 
+/** An application error in the interface language; reading it subscribes. */
+export function errorText(raw: string): string {
+  state().language;
+  return Omasend.errorText(raw);
+}
+
+/** A failed transfer's error in the interface language; reading it subscribes. */
+export function transferErrorText(raw: string): string {
+  state().language;
+  return Omasend.transferErrorText(raw);
+}
+
 /** A byte count as people read it: 1.2 MB. */
 export function sizeLabel(bytes: number): string {
   const units = ["B", "KB", "MB", "GB", "TB"];
@@ -41,5 +53,8 @@ export function sizeLabel(bytes: number): string {
     value /= 1024;
     unit += 1;
   }
-  return unit === 0 ? `${bytes} B` : `${value.toFixed(1)} ${units[unit]}`;
+  if (unit === 0) return `${bytes} B`;
+  // Portuguese writes the decimal separator as a comma: 1,2 MB.
+  const number = value.toFixed(1);
+  return `${state().language === "pt-BR" ? number.replace(".", ",") : number} ${units[unit]}`;
 }

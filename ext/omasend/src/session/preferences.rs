@@ -40,7 +40,7 @@ mod tests {
     fn preferences_replace_atomically_and_preserve_language_codes() {
         let root = tempfile::tempdir().unwrap();
         let path = root.path().join("config/language");
-        for language in [Language::ZhCn, Language::En] {
+        for language in [Language::ZhCn, Language::PtBr, Language::En] {
             write_at(&path, language.code()).unwrap();
             let stored = std::fs::read_to_string(&path).unwrap();
             assert_eq!(Language::from_locale(&stored), language);

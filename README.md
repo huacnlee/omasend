@@ -68,7 +68,7 @@ custom locations, mise on macOS, or removal, see the [installation guide](docs/i
 - **Paste or drop anything.** Add clipboard content, drag in files and folders, or use the file picker. Preview before sending.
 - **Keep transfers local.** Content travels directly between devices over an encrypted connection. You choose which incoming transfers to accept.
 - **Follow your transfers.** See progress and speed, cancel a transfer, and review the current session’s history. Received files never overwrite existing files; desktop downloads go to Downloads, and mobile files can be opened or shared from history.
-- **Make it feel at home.** Follow your Omarchy theme, choose System, Light, or Dark appearance, and switch between English and 简体中文.
+- **Make it feel at home.** Follow your Omarchy theme, choose System, Light, or Dark appearance, and switch between English, 简体中文, and Português (Brasil).
 - **Stay up to date on desktop.** Check for updates from the menu, install them in the app, and restart when your transfers are finished.
 
 ## Works with LocalSend

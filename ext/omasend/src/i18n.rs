@@ -10,6 +10,7 @@ use rust_i18n::t;
 pub enum Language {
     En,
     ZhCn,
+    PtBr,
 }
 impl Language {
     pub fn from_locale(locale: &str) -> Self {
@@ -20,6 +21,8 @@ impl Language {
             || locale.starts_with("zh-hans")
         {
             Self::ZhCn
+        } else if locale == "pt" || locale.starts_with("pt-") {
+            Self::PtBr
         } else {
             Self::En
         }
@@ -47,6 +50,7 @@ impl Language {
         match self {
             Self::En => "en",
             Self::ZhCn => "zh-CN",
+            Self::PtBr => "pt-BR",
         }
     }
     /// Makes this the locale every bare `t!` resolves against.
@@ -304,6 +308,47 @@ const ERROR_KEYS: &[(&str, &str)] = &[
         "Clipboard file no longer exists",
         "error.clipboard_file_gone",
     ),
+    ("Cannot open the system clipboard", "error.clipboard_open"),
+    ("Clipboard image is too wide", "error.clipboard_image_wide"),
+    ("Clipboard image is too tall", "error.clipboard_image_tall"),
+    (
+        "Clipboard image has an invalid pixel buffer",
+        "error.clipboard_image_buffer",
+    ),
+    (
+        "Clipboard has no supported files, images or text",
+        "error.clipboard_unsupported_basic",
+    ),
+    (
+        "Clipboard media changed; copy it again",
+        "error.clipboard_media_copy_again",
+    ),
+    ("Clipboard read stopped", "error.clipboard_read_stopped"),
+    ("Received file no longer exists", "error.received_missing"),
+    ("Cannot show the received file", "error.received_show"),
+    ("Missing file directory", "error.file_directory_missing"),
+    ("File action stopped", "error.file_action"),
+    ("Invalid dropped file URL", "error.drop_url"),
+    ("Dropped item must be a local file", "error.drop_remote"),
+    ("Invalid dropped file path", "error.drop_path"),
+    ("Dropped file path must be absolute", "error.drop_relative"),
+    (
+        "The photo library is available on iOS",
+        "error.photos_mobile",
+    ),
+    ("Cannot open link", "error.open_link"),
+    ("Link action stopped", "error.link_action"),
+    ("Cannot locate app storage", "error.app_storage"),
+    (
+        "Cannot locate app Documents directory",
+        "error.app_documents",
+    ),
+    ("Invalid Android response", "error.android_response"),
+    ("Android services unavailable", "error.android_unavailable"),
+    ("Android service stopped", "error.android_stopped"),
+    ("Invalid iOS service response", "error.ios_response"),
+    ("Invalid file path", "error.invalid_path"),
+    ("Add something to send first", "composer.add_first"),
 ];
 
 #[cfg(test)]
@@ -312,40 +357,47 @@ mod tests {
     #[test]
     fn transfer_errors_hide_transport_details_in_both_languages() {
         let request = "error sending request for url (https://127.0.0.1:53317/api/localsend/v2/prepare-upload): client error (Connect): connection refused";
-        for (raw, en, zh) in [
+        for (raw, en, zh, pt) in [
             (
                 request,
                 "Cannot connect to the receiver. Make sure it is online and try again",
                 "无法连接接收方，请确认对方在线后重试",
+                "Não foi possível conectar ao destinatário. Verifique se ele está on-line e tente novamente",
             ),
             (
                 "error sending request: operation timed out",
                 "The receiver did not respond. Try again",
                 "接收方响应超时，请重试",
+                "O destinatário não respondeu. Tente novamente",
             ),
             (
                 "error sending request: invalid peer certificate",
                 "Could not verify the receiver. Check its identity and try again",
                 "无法验证接收方身份，请确认对方身份后重试",
+                "Não foi possível verificar o destinatário. Confira a identidade dele e tente novamente",
             ),
             (
                 "409;Some(\"Blocked by another session\")",
                 "The receiver is busy. Try again shortly",
                 "接收方正忙，请稍后重试",
+                "O destinatário está ocupado. Tente novamente em instantes",
             ),
             (
                 "unrecognized internal details",
                 "Transfer failed. View logs for details",
                 "传输失败，可查看日志了解详情",
+                "Falha na transferência. Veja os logs para mais detalhes",
             ),
             (
                 "Sender stopped responding",
                 "Sender stopped responding",
                 "发送方停止响应",
+                "O remetente parou de responder",
             ),
         ] {
             assert_eq!(Language::En.transfer_error(raw), en);
             assert_eq!(Language::ZhCn.transfer_error(raw), zh);
+            assert_eq!(Language::PtBr.transfer_error(raw), pt);
         }
     }
 
@@ -358,12 +410,24 @@ mod tests {
         );
         assert_eq!(Language::ZhCn.error(raw), "接收方正忙，请稍后重试");
         assert_eq!(
+            Language::PtBr.error(raw),
+            "O destinatário está ocupado. Tente novamente em instantes"
+        );
+        assert_eq!(
             Language::En.error("500;Some(\"internal details\")"),
             "Transfer failed. View logs for details"
         );
         assert_eq!(
             Language::ZhCn.error("Network task stopped: OS error 7"),
             "网络任务已停止: OS error 7"
+        );
+        assert_eq!(
+            Language::PtBr.error("Cannot open link: Err(NotFound)"),
+            "Não foi possível abrir o link: Err(NotFound)"
+        );
+        assert_eq!(
+            Language::PtBr.error("Dropped item must be a local file"),
+            "O item arrastado deve ser um arquivo local"
         );
     }
 
@@ -372,7 +436,10 @@ mod tests {
         for locale in ["zh-CN", "zh_CN.UTF-8", "zh-Hans-CN", "zh_SG"] {
             assert_eq!(Language::from_locale(locale), Language::ZhCn);
         }
-        for locale in ["en", "en_US.UTF-8", "ja-JP", "C", ""] {
+        for locale in ["pt-BR", "pt_BR.UTF-8", "pt", "pt_PT.UTF-8"] {
+            assert_eq!(Language::from_locale(locale), Language::PtBr);
+        }
+        for locale in ["en", "en_US.UTF-8", "ja-JP", "C", "", "ptx"] {
             assert_eq!(Language::from_locale(locale), Language::En);
         }
         // A device alias that looks like a template must survive verbatim.
@@ -391,6 +458,18 @@ mod tests {
         assert_eq!(
             Language::ZhCn.count(2, "history.item_one", "history.item_other"),
             "2 项"
+        );
+        assert_eq!(
+            Language::PtBr.named("action.send_to", "My %{name} iPhone"),
+            "Enviar para My %{name} iPhone"
+        );
+        assert_eq!(
+            Language::PtBr.count(1, "history.file_one", "history.file_other"),
+            "1 arquivo"
+        );
+        assert_eq!(
+            Language::PtBr.count(3, "history.file_one", "history.file_other"),
+            "3 arquivos"
         );
     }
 
@@ -430,14 +509,17 @@ mod tests {
                     .1
                     .clone()
             };
-            let (en, zh) = (text("en"), text("zh-CN"));
-            assert!(!zh.is_empty());
-            for placeholder in ["%{name}", "%{count}"] {
-                assert_eq!(
-                    en.matches(placeholder).count(),
-                    zh.matches(placeholder).count(),
-                    "{key}"
-                );
+            let en = text("en");
+            for locale in ["zh-CN", "pt-BR"] {
+                let translated = text(locale);
+                assert!(!translated.is_empty(), "{key} is empty in {locale}");
+                for placeholder in ["%{name}", "%{count}"] {
+                    assert_eq!(
+                        en.matches(placeholder).count(),
+                        translated.matches(placeholder).count(),
+                        "{key} ({locale})"
+                    );
+                }
             }
         }
     }
