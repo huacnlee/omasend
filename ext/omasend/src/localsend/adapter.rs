@@ -431,7 +431,6 @@ impl Actor {
             return;
         };
         if accept {
-            let total = incoming.total();
             let files = incoming.files.values().map(offer).collect();
             // Messages arrived whole in the offer: ask only for the files, as
             // LocalSend apps do, so a message never becomes a file in Downloads.
@@ -442,6 +441,7 @@ impl Actor {
                 .collect();
             messages.sort();
             incoming.files.retain(|_, file| message(file).is_none());
+            let total = incoming.total();
             if decision
                 .send(PrepareUploadDecisionV2::Accept(
                     incoming.files.keys().cloned().collect(),
