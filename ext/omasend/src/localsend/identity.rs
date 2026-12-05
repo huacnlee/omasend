@@ -35,6 +35,10 @@ pub(crate) fn load_or_create(path: Option<&Path>) -> Result<SelfSignedCert> {
             if error
                 .downcast_ref::<std::io::Error>()
                 .is_some_and(|error| error.kind() == std::io::ErrorKind::NotFound) => {}
+        Err(error) if error.downcast_ref::<std::io::Error>().is_some() => {
+            tracing::warn!(%error, path = %path.display(), "Could not read the device identity; using a temporary one for this launch");
+            return generate_self_signed();
+        }
         Err(error) => {
             tracing::warn!(%error, path = %path.display(), "Replacing an unusable device identity");
         }
@@ -47,8 +51,18 @@ pub(crate) fn load_or_create(path: Option<&Path>) -> Result<SelfSignedCert> {
 }
 
 fn read(path: &Path) -> Result<SelfSignedCert> {
-    let stored: Stored = serde_json::from_slice(&std::fs::read(path)?)
-        .context("The stored device identity is not valid JSON")?;
+    let bytes = std::fs::read(path)?;
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if let Ok(metadata) = std::fs::metadata(path)
+            && (metadata.permissions().mode() & 0o077) != 0
+        {
+            let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+        }
+    }
+    let stored: Stored =
+        serde_json::from_slice(&bytes).context("The stored device identity is not valid JSON")?;
     // The certificate is valid, signed and holds the stored public key...
     verify_cert_from_pem(stored.certificate_pem.clone(), Some(&stored.public_key_pem))?;
     // ...which belongs to the stored private key, or TLS would fail to start.
