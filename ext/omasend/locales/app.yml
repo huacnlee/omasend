@@ -874,9 +874,9 @@ error.drop_relative:
   zh-CN: "拖入的文件路径必须是绝对路径"
   pt-BR: "O caminho do arquivo arrastado deve ser absoluto"
 error.photos_mobile:
-  en: "The photo library is available on iOS"
-  zh-CN: "照片图库仅在 iOS 上可用"
-  pt-BR: "A galeria de fotos só está disponível no iOS"
+  en: "The photo library is only available on iOS and Android"
+  zh-CN: "照片图库仅在 iOS 和 Android 上可用"
+  pt-BR: "A galeria de fotos só está disponível no iOS e no Android"
 error.open_link:
   en: "Cannot open link"
   zh-CN: "无法打开链接"

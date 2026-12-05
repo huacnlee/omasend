@@ -333,7 +333,7 @@ const ERROR_KEYS: &[(&str, &str)] = &[
     ("Invalid dropped file path", "error.drop_path"),
     ("Dropped file path must be absolute", "error.drop_relative"),
     (
-        "The photo library is available on iOS",
+        "The photo library is only available on iOS and Android",
         "error.photos_mobile",
     ),
     ("Cannot open link", "error.open_link"),
