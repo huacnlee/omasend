@@ -82,6 +82,7 @@ export function AppMenu() {
       >
         <MenuItem label="English" checked={state().language === "en"} onSelect={() => Omasend.setLanguage("en")} />
         <MenuItem label="简体中文" checked={state().language === "zh-CN"} onSelect={() => Omasend.setLanguage("zh-CN")} />
+        <MenuItem label="Português (Brasil)" checked={state().language === "pt-BR"} onSelect={() => Omasend.setLanguage("pt-BR")} />
       </Submenu>
       <MenuSeparator />
       <MenuItem
