@@ -12,6 +12,7 @@ async fn native_window_round_trip() {
         port: 0,
         downloads: downloads.path().into(),
         discovery: true,
+        identity: None,
     })
     .await
     .unwrap();

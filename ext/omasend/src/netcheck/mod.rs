@@ -949,6 +949,7 @@ mod tests {
             port: 0,
             downloads: downloads.clone(),
             discovery: false,
+            identity: None,
         })
         .await
         .unwrap();
