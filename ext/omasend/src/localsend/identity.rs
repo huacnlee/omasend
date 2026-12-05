@@ -57,8 +57,10 @@ fn read(path: &Path) -> Result<SelfSignedCert> {
         use std::os::unix::fs::PermissionsExt;
         if let Ok(metadata) = std::fs::metadata(path)
             && (metadata.permissions().mode() & 0o077) != 0
+            && let Err(error) =
+                std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600))
         {
-            let _ = std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o600));
+            tracing::warn!(%error, path = %path.display(), "Could not make the device identity private");
         }
     }
     let stored: Stored =
@@ -148,5 +150,19 @@ mod tests {
         let generated = load_or_create(Some(&path)).unwrap();
         // generate_self_signed's own fingerprint, recomputed from the stored PEM.
         assert_eq!(read(&path).unwrap().fingerprint, generated.fingerprint);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_readable_identity_file_is_made_private_and_kept() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("identity.json");
+        let original = load_or_create(Some(&path)).unwrap();
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o644)).unwrap();
+        let loaded = load_or_create(Some(&path)).unwrap();
+        assert_eq!(loaded.fingerprint, original.fingerprint);
+        let mode = std::fs::metadata(&path).unwrap().permissions().mode();
+        assert_eq!(mode & 0o777, 0o600);
     }
 }
