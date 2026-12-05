@@ -74,8 +74,13 @@ fn publish(downloads: &Path, staging: &Path, name: &str) -> Result<PathBuf> {
         #[cfg(not(target_os = "android"))]
         let result = match root.hard_link(source, &target, &candidate) {
             // FAT, exFAT and some network shares have no hard links.
-            Err(error) if error.kind() != std::io::ErrorKind::AlreadyExists => {
-                tracing::debug!(%error, "Hard link unavailable; copying the received file");
+            Err(error)
+                if !matches!(
+                    error.kind(),
+                    std::io::ErrorKind::AlreadyExists | std::io::ErrorKind::PermissionDenied
+                ) =>
+            {
+                tracing::debug!(%error, kind = ?error.kind(), "Hard link failed; copying the received file");
                 copy_new(&root, source, &target, &candidate)
             }
             result => result,
