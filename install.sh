@@ -90,16 +90,16 @@ else
   install -m644 "$source_dir/packaging/omasend.desktop" "$destination/share/applications/omasend.desktop"
   install -m644 "$source_dir/assets/omasend.png" "$destination/share/icons/hicolor/1024x1024/apps/omasend.png"
   if command -v update-desktop-database >/dev/null; then update-desktop-database "$destination/share/applications" >/dev/null 2>&1 || true; fi
-  # On Omarchy, add Omasend to its papercraft icon set, drawn in the theme's
-  # colors. Releases before the template have none, and other systems skip it.
+  # Include the Omarchy papercraft icon template under the install prefix
+  # without touching $HOME/.config or redrawing the user's icon set.
   icon_template="$source_dir/assets/icons/papercraft/omasend.svg.tpl"
-  if [ -f "$icon_template" ] && command -v omarchy-theme-set-icons >/dev/null; then
-    # omarchy-theme-set-icons reads the user's sets from $HOME/.config.
-    icon_set="$HOME/.config/omarchy/icons/papercraft"
-    mkdir -p "$icon_set"
-    install -m644 "$icon_template" "$icon_set/omasend.svg.tpl"
-    omarchy-theme-set-icons >/dev/null 2>&1 || true
+  if [ -f "$icon_template" ]; then
+    mkdir -p "$destination/share/omasend/icons/papercraft"
+    install -m644 "$icon_template" "$destination/share/omasend/icons/papercraft/omasend.svg.tpl"
   fi
   printf 'Installed %s/bin/omasend\nAdd %s/bin to PATH, then run omasend.\n' "$destination" "$destination"
   printf '%s\n' 'Linux requires GTK 4.14+, GStreamer 1.x and xdg-desktop-portal; install wl-clipboard for Wayland paste.'
+  if [ -f "$icon_template" ] && command -v omarchy-theme-set-icons >/dev/null; then
+    printf 'Omarchy papercraft icon template: copy %s/share/omasend/icons/papercraft/omasend.svg.tpl to ~/.config/omarchy/icons/papercraft/ and run omarchy-theme-set-icons.\n' "$destination"
+  fi
 fi

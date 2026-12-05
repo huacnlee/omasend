@@ -3,7 +3,6 @@
 import hashlib
 import io
 import os
-import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -85,22 +84,23 @@ else:
         self.release()
         result = self.run_install()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((config / "omarchy/icons/papercraft/omasend.svg.tpl").read_bytes(), b"<svg/>")
-        self.assertEqual(redraws.read_text(), "drawn\n")
+        self.assertEqual(
+            (self.dest / "share/omasend/icons/papercraft/omasend.svg.tpl").read_bytes(),
+            b"<svg/>",
+        )
+        self.assertFalse((config / "omarchy").exists())
+        self.assertFalse(redraws.exists())
+        self.assertIn("omarchy-theme-set-icons", result.stdout)
 
     def test_other_systems_and_older_releases_skip_the_icon(self):
         config = self.root / "home/.config"
-        # Without Omarchy; an Omarchy host can only check older releases.
-        if not shutil.which("omarchy-theme-set-icons", path=os.environ["PATH"]):
-            self.release()
-            result = self.run_install()
-            self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertFalse((config / "omarchy").exists())
         self.mock("omarchy-theme-set-icons", "#!/bin/sh\nexit 1\n")
         self.release(template=False)
         result = self.run_install()
         self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.dest / "share/omasend/icons/papercraft/omasend.svg.tpl").exists())
         self.assertFalse((config / "omarchy").exists())
+        self.assertNotIn("omarchy-theme-set-icons", result.stdout)
 
     def test_linux_arm64_package_install_and_upgrade(self):
         binary = self.root / "arm64-binary"
