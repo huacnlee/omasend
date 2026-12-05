@@ -248,7 +248,15 @@ impl AppState {
             TransferEvent::ReceivedText { id, text } => {
                 if let Some(transfer) = self.transfers.iter_mut().find(|transfer| transfer.id == id)
                 {
-                    transfer.received_text = Some(text);
+                    // Inline messages and a text file in one offer arrive
+                    // separately; keep both.
+                    match &mut transfer.received_text {
+                        Some(existing) if !existing.is_empty() => {
+                            existing.push_str("\n\n");
+                            existing.push_str(&text);
+                        }
+                        received => *received = Some(text),
+                    }
                 }
             }
             TransferEvent::NetworkError(error) => self.error = Some(error),
@@ -429,5 +437,27 @@ mod tests {
         assert_eq!(rate.bytes_per_second, 0);
         rate.update(0, start + Duration::from_secs(3));
         assert_eq!(rate.bytes_per_second, 0);
+    }
+
+    #[test]
+    fn every_text_received_in_one_transfer_is_kept() {
+        let mut state = AppState::default();
+        state.apply(TransferEvent::Started {
+            id: "t".into(),
+            peer: "Phone".into(),
+            sending: false,
+            files: Vec::new(),
+            total: 0,
+        });
+        for text in ["first", "second"] {
+            state.apply(TransferEvent::ReceivedText {
+                id: "t".into(),
+                text: text.into(),
+            });
+        }
+        assert_eq!(
+            state.transfers[0].received_text.as_deref(),
+            Some("first\n\nsecond")
+        );
     }
 }
