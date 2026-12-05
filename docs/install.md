@@ -143,6 +143,19 @@ users can run `omasend` or install the bundled desktop entry and icon.
 To uninstall, close the app and remove its installation files. On macOS,
 remove `~/Applications/OmaSend.app`. On Windows, remove the install directory
 and the Omasend Start menu shortcut. On Linux, remove `bin/omasend`,
-`share/applications/omasend.desktop`, and
-`share/icons/hicolor/1024x1024/apps/omasend.png` under the chosen prefix.
-Received files in Downloads are retained.
+`share/applications/omasend.desktop`,
+`share/icons/hicolor/1024x1024/apps/omasend.png` and `share/omasend` under the
+chosen prefix. If you added the papercraft icon on Omarchy, also remove
+`~/.config/omarchy/icons/papercraft/omasend.svg.tpl` and run
+`omarchy-theme-set-icons`. Received files in Downloads are retained.
+
+On Omarchy, the papercraft icon set can draw Omasend in the theme's colors.
+The installer places the template at
+`share/omasend/icons/papercraft/omasend.svg.tpl` under the prefix but does not
+change your icon set. To use it:
+
+```sh
+mkdir -p ~/.config/omarchy/icons/papercraft
+cp ~/.local/share/omasend/icons/papercraft/omasend.svg.tpl ~/.config/omarchy/icons/papercraft/
+omarchy-theme-set-icons
+```
