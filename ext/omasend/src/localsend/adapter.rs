@@ -433,6 +433,15 @@ impl Actor {
         if accept {
             let total = incoming.total();
             let files = incoming.files.values().map(offer).collect();
+            // Messages arrived whole in the offer: ask only for the files, as
+            // LocalSend apps do, so a message never becomes a file in Downloads.
+            let mut messages: Vec<_> = incoming
+                .files
+                .values()
+                .filter_map(|file| message(file).map(|text| (file.id.clone(), text)))
+                .collect();
+            messages.sort();
+            incoming.files.retain(|_, file| message(file).is_none());
             if decision
                 .send(PrepareUploadDecisionV2::Accept(
                     incoming.files.keys().cloned().collect(),
@@ -450,6 +459,30 @@ impl Actor {
                         total,
                     },
                 );
+                if !messages.is_empty() {
+                    let text = messages
+                        .into_iter()
+                        .map(|(_, text)| text)
+                        .collect::<Vec<_>>()
+                        .join("\n\n");
+                    emit(
+                        &self.events,
+                        TransferEvent::ReceivedText {
+                            id: id.into(),
+                            text,
+                        },
+                    );
+                }
+                if incoming.files.is_empty() {
+                    self.incoming = None;
+                    emit(
+                        &self.events,
+                        TransferEvent::Completed {
+                            id: id.into(),
+                            paths: Vec::new(),
+                        },
+                    );
+                }
                 return;
             }
         } else {
@@ -704,6 +737,17 @@ impl Actor {
             }
         }
     }
+}
+
+/// The text of an offered message: a text file whose preview holds all of it.
+/// A shortened preview (older senders cut it) still needs the upload.
+fn message(file: &FileDto) -> Option<String> {
+    file.preview
+        .as_ref()
+        .filter(|preview| {
+            file.file_type.starts_with("text/plain") && preview.len() as u64 == file.size
+        })
+        .cloned()
 }
 
 fn offer(file: &FileDto) -> OfferedFile {

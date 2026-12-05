@@ -351,14 +351,31 @@ async fn symlink_parent_cannot_escape_downloads() {
     receiver.shutdown().await;
 }
 
+/// Events until `node` finishes transfer `id`, failing on a failure.
+async fn finish(node: &Node, id: Option<&str>) -> (Vec<std::path::PathBuf>, Option<String>) {
+    let mut text = None;
+    loop {
+        match event(node).await {
+            TransferEvent::IncomingRequest { id, .. } => node.handle.decide(&id, true).unwrap(),
+            TransferEvent::ReceivedText { text: received, .. } => text = Some(received),
+            TransferEvent::Completed { id: done, paths } if id.is_none_or(|id| id == done) => {
+                return (paths, text);
+            }
+            TransferEvent::Failed { error, .. } => panic!("{error}"),
+            _ => {}
+        }
+    }
+}
+
 #[tokio::test]
-async fn received_message_exposes_full_text_after_acceptance() {
+async fn messages_arrive_whole_without_a_file_or_an_upload() {
     let source = tempfile::tempdir().unwrap();
     let destination = tempfile::tempdir().unwrap();
     let sender = node("Sender", source.path()).await;
     let receiver = node("Receiver", destination.path()).await;
+    // Longer than the 500 characters previews used to be cut to.
     let text = "你好\n  long message with whitespace\n".repeat(100);
-    sender
+    let send_id = sender
         .handle
         .send(
             receiver.device.clone(),
@@ -366,20 +383,62 @@ async fn received_message_exposes_full_text_after_acceptance() {
             None,
         )
         .unwrap();
-    let mut received_text = None;
-    loop {
-        match event(&receiver).await {
-            TransferEvent::IncomingRequest { id, .. } => receiver.handle.decide(&id, true).unwrap(),
-            TransferEvent::ReceivedText { text, .. } => received_text = Some(text),
-            TransferEvent::Completed { paths, .. } => {
-                assert_eq!(received_text.as_deref(), Some(text.as_str()));
-                assert_eq!(std::fs::read_to_string(&paths[0]).unwrap(), text);
-                break;
-            }
-            TransferEvent::Failed { error, .. } => panic!("{error}"),
-            _ => {}
-        }
-    }
+    let (paths, received) = finish(&receiver, None).await;
+    assert!(paths.is_empty());
+    assert_eq!(received.as_deref(), Some(text.as_str()));
+    // The receiver answered 204, as LocalSend apps do for a message.
+    finish(&sender, Some(&send_id)).await;
+    assert_eq!(std::fs::read_dir(destination.path()).unwrap().count(), 0);
+    sender.shutdown().await;
+    receiver.shutdown().await;
+}
+
+#[tokio::test]
+async fn a_message_beside_files_uploads_only_the_files() {
+    let source = tempfile::tempdir().unwrap();
+    let destination = tempfile::tempdir().unwrap();
+    std::fs::write(source.path().join("notes.bin"), b"payload").unwrap();
+    let sender = node("Sender", source.path()).await;
+    let receiver = node("Receiver", destination.path()).await;
+    let send_id = sender
+        .handle
+        .send(
+            receiver.device.clone(),
+            vec![
+                Upload::text("see attached".into()),
+                Upload::file(source.path().join("notes.bin"), "notes.bin".into()).unwrap(),
+            ],
+            None,
+        )
+        .unwrap();
+    let (paths, received) = finish(&receiver, None).await;
+    assert_eq!(received.as_deref(), Some("see attached"));
+    assert_eq!(paths.len(), 1);
+    assert_eq!(std::fs::read(&paths[0]).unwrap(), b"payload");
+    finish(&sender, Some(&send_id)).await;
+    assert_eq!(std::fs::read_dir(destination.path()).unwrap().count(), 1);
+    sender.shutdown().await;
+    receiver.shutdown().await;
+}
+
+#[tokio::test]
+async fn text_longer_than_a_message_still_arrives_as_a_file() {
+    let source = tempfile::tempdir().unwrap();
+    let destination = tempfile::tempdir().unwrap();
+    let sender = node("Sender", source.path()).await;
+    let receiver = node("Receiver", destination.path()).await;
+    let text = "x".repeat(omasend::localsend::MESSAGE_LIMIT + 1);
+    let send_id = sender
+        .handle
+        .send(
+            receiver.device.clone(),
+            vec![Upload::text(text.clone())],
+            None,
+        )
+        .unwrap();
+    let (paths, _) = finish(&receiver, None).await;
+    assert_eq!(std::fs::read_to_string(&paths[0]).unwrap(), text);
+    finish(&sender, Some(&send_id)).await;
     sender.shutdown().await;
     receiver.shutdown().await;
 }
