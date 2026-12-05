@@ -551,6 +551,11 @@ action.dismiss_error:
   en: "Dismiss error"
   zh-CN: "收起错误提示"
 
+diagnostics.privacy:
+  en: "The report includes this computer's name and network addresses, and the names of nearby devices. Read it before you share it."
+  zh-CN: "报告包含本机名称、网络地址以及附近设备的名称。分享前请先查看。"
+  pt-BR: "O relatório inclui o nome e os endereços de rede deste computador e os nomes dos dispositivos próximos. Leia antes de compartilhar."
+
 action.diagnostics:
   en: "Network diagnostics…"
   zh-CN: "网络诊断…"
