@@ -73,13 +73,10 @@ fn publish(downloads: &Path, staging: &Path, name: &str) -> Result<PathBuf> {
         .map_err(std::io::Error::from);
         #[cfg(not(target_os = "android"))]
         let result = match root.hard_link(source, &target, &candidate) {
-            // FAT, exFAT and some network shares have no hard links.
-            Err(error)
-                if !matches!(
-                    error.kind(),
-                    std::io::ErrorKind::AlreadyExists | std::io::ErrorKind::PermissionDenied
-                ) =>
-            {
+            // FAT, exFAT and some network shares have no hard links. Linux
+            // reports that as EPERM (PermissionDenied), so only AlreadyExists
+            // skips the copy; a real permission problem fails the copy too.
+            Err(error) if error.kind() != std::io::ErrorKind::AlreadyExists => {
                 tracing::debug!(%error, kind = ?error.kind(), "Hard link failed; copying the received file");
                 copy_new(&root, source, &target, &candidate)
             }
