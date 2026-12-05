@@ -21,7 +21,9 @@ class InstallTests(unittest.TestCase):
         self.bin = self.root / "bin"
         self.bin.mkdir()
         self.dest = self.root / "install with spaces"
-        self.env = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}", FIXTURES=str(self.root))
+        # A private HOME, so an Omarchy host's own icon set is never redrawn.
+        self.env = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}", FIXTURES=str(self.root),
+                        HOME=str(self.root / "home"))
         self.mock("uname", '#!/bin/sh\nif [ "$1" = -s ]; then echo "${MOCK_OS:-Linux}"; else echo "${MOCK_ARCH:-x86_64}"; fi\n')
         self.mock("curl", '''#!/usr/bin/env python3
 import os, pathlib, shutil, sys
@@ -38,11 +40,13 @@ else:
         path.write_text(source)
         path.chmod(0o755)
 
-    def release(self, target="x86_64-unknown-linux-gnu", unsafe=False):
+    def release(self, target="x86_64-unknown-linux-gnu", unsafe=False, template=True):
         archive = self.root / f"omasend-0.1.0-{target}.tar.gz"
-        files = {"omasend": b"#!/bin/sh\n", "packaging/omasend.desktop": b"[Desktop Entry]\nExec=omasend\n", "assets/omasend.png": b"icon"}
+        files = {"omasend": b"#!/bin/sh\n", "packaging/omasend.desktop": b"[Desktop Entry]\nExec=omasend\n", "assets/omasend.png": b"icon", "assets/icons/papercraft/omasend.svg.tpl": b"<svg/>"}
         if "apple" in target:
             files = {"OmaSend.app/Contents/MacOS/omasend": b"#!/bin/sh\n", "OmaSend.app/Contents/Info.plist": b"plist"}
+        if not template:
+            files.pop("assets/icons/papercraft/omasend.svg.tpl", None)
         if unsafe:
             files["../escaped"] = b"bad"
         with tarfile.open(archive, "w:gz") as tar:
@@ -72,6 +76,31 @@ else:
         self.assertTrue((self.dest / "bin/omasend").is_file())
         self.assertTrue((self.dest / "share/applications/omasend.desktop").is_file())
         self.assertTrue((self.dest / "share/icons/hicolor/1024x1024/apps/omasend.png").is_file())
+
+    def test_omarchy_gets_the_papercraft_icon(self):
+        config = self.root / "home/.config"
+        redraws = self.root / "redraws"
+        self.mock("omarchy-theme-set-icons", f'#!/bin/sh\necho drawn >> "{redraws}"\n')
+        self.release()
+        result = self.run_install()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(
+            (self.dest / "share/omasend/icons/papercraft/omasend.svg.tpl").read_bytes(),
+            b"<svg/>",
+        )
+        self.assertFalse((config / "omarchy").exists())
+        self.assertFalse(redraws.exists())
+        self.assertIn("omarchy-theme-set-icons", result.stdout)
+
+    def test_other_systems_and_older_releases_skip_the_icon(self):
+        config = self.root / "home/.config"
+        self.mock("omarchy-theme-set-icons", "#!/bin/sh\nexit 1\n")
+        self.release(template=False)
+        result = self.run_install()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertFalse((self.dest / "share/omasend/icons/papercraft/omasend.svg.tpl").exists())
+        self.assertFalse((config / "omarchy").exists())
+        self.assertNotIn("omarchy-theme-set-icons", result.stdout)
 
     def test_linux_arm64_package_install_and_upgrade(self):
         binary = self.root / "arm64-binary"
