@@ -202,6 +202,7 @@ function Diagnostics() {
           rows={12}
           accessibilityLabel={t("diagnostics.report_label")}
         />
+        <Text class="text-xs text-muted-foreground">{t("diagnostics.privacy")}</Text>
       </View>
     </Dialog>
   );
