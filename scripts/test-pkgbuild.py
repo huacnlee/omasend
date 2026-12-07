@@ -26,12 +26,30 @@ class PkgbuildTests(unittest.TestCase):
             cargo = fake_bin / "cargo"
             cargo.write_text(
                 "#!/bin/sh\n"
-                "printf '%s\\n' \"$*\" > \"$CARGO_LOG\"\n"
+                "printf '%s %s\\n' \"$OMASEND_BUNDLE\" \"$*\" > \"$CARGO_LOG\"\n"
                 "mkdir -p \"$CARGO_TARGET_DIR/release\"\n"
                 "printf '#!/bin/sh\\n' > \"$CARGO_TARGET_DIR/release/omasend\"\n"
                 "chmod 755 \"$CARGO_TARGET_DIR/release/omasend\"\n"
             )
             cargo.chmod(0o755)
+
+            # A checkout whose pinned NSH CLI is a stub writing the bundle, so
+            # no toolchain is fetched or compiled.
+            startdir = work / "checkout"
+            (startdir / "scripts").mkdir(parents=True)
+            (startdir / "assets").mkdir()
+            for asset in ("omasend.desktop", "omasend.png"):
+                shutil.copy(ROOT / "assets" / asset, startdir / "assets" / asset)
+            shutil.copy(ROOT / "LICENSE", startdir / "LICENSE")
+            setup = startdir / "scripts/setup-nightly.sh"
+            setup.write_text(
+                "#!/bin/sh\n"
+                "set -eu\n"
+                "mkdir -p .nsh/bin\n"
+                "printf '#!/bin/sh\\nset -eu\\nmkdir -p \"$4\"\\necho bundle > \"$4/bundle.js\"\\n' > .nsh/bin/nsh\n"
+                "chmod 755 .nsh/bin/nsh\n"
+            )
+            setup.chmod(0o755)
 
             pkgdir = work / "pkg"
             srcdir = work / "src"
@@ -49,7 +67,7 @@ class PkgbuildTests(unittest.TestCase):
                 PATH=f"{fake_bin}:{os.environ['PATH']}",
                 CARGO_LOG=str(cargo_log),
                 RECIPE=str(PKGBUILD),
-                startdir=str(ROOT),
+                startdir=str(startdir),
                 srcdir=str(srcdir),
                 pkgdir=str(pkgdir),
             )
@@ -58,7 +76,11 @@ class PkgbuildTests(unittest.TestCase):
             )
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(cargo_log.read_text().strip(), "build --manifest-path ext/omasend/Cargo.toml --release --locked")
+            self.assertEqual(
+                cargo_log.read_text().strip(),
+                f"{srcdir}/interface build --manifest-path ext/omasend/Cargo.toml --release --locked --bin omasend",
+            )
+            self.assertTrue((srcdir / "interface/bundle.js").is_file())
             self.assertTrue(os.access(pkgdir / "usr/bin/omasend", os.X_OK))
             self.assertTrue((pkgdir / "usr/share/applications/omasend.desktop").is_file())
             self.assertTrue(

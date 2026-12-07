@@ -19,7 +19,7 @@ use common::response::BoxedBody;
 use common::session::SessionStateV2;
 use hyper::body::Incoming;
 use hyper::{Method, Request, Response, StatusCode};
-use hyper_util::rt::{TokioExecutor, TokioIo};
+use hyper_util::rt::{TokioExecutor, TokioIo, TokioTimer};
 use hyper_util::server::conn::auto::Builder;
 use lru::LruCache;
 use rustls::pki_types::pem::PemObject;
@@ -317,6 +317,23 @@ pub struct TlsConfig {
     pub private_key: String,
 }
 
+/// The most bytes a JSON request body may have. These bodies (register,
+/// prepare-upload) are read before the user approved the peer; 4 MiB holds the
+/// file list of a prepare-upload for well over ten thousand files.
+pub const MAX_JSON_BODY_BYTES: usize = 4 * 1024 * 1024;
+
+/// How long a JSON request body may take to arrive.
+pub const BODY_READ_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// How long a new connection may take, from being accepted, to complete the
+/// TLS handshake and send its first request head; also how long a kept-alive
+/// connection may sit idle or take to send a request head.
+pub const HANDSHAKE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// How many connections a listener serves at once. Further ones are closed
+/// right after being accepted. LocalSend peers and browsers open a few each.
+pub const MAX_CONNECTIONS: usize = 64;
+
 /// How long the accept loop waits after a failure that would repeat
 /// immediately, doubling up to [`ACCEPT_BACKOFF_MAX`].
 const ACCEPT_BACKOFF_MIN: std::time::Duration = std::time::Duration::from_millis(50);
@@ -387,6 +404,7 @@ async fn start_server_with_listener(
         tls_acceptor.is_some()
     );
 
+    let slots = Arc::new(tokio::sync::Semaphore::new(MAX_CONNECTIONS));
     let mut accept_backoff = ACCEPT_BACKOFF_MIN;
     let mut accept_failures = 0u32;
     loop {
@@ -431,13 +449,32 @@ async fn start_server_with_listener(
             }
         };
 
+        let Ok(slot) = slots.clone().try_acquire_owned() else {
+            tracing::warn!("Refused connection from {remote_addr}: {MAX_CONNECTIONS} already open");
+            drop(tcp_stream);
+            continue;
+        };
         let tls_acceptor = tls_acceptor.clone();
         let app_state = app_state.clone();
         let cancel = cancel.clone();
         connections.spawn(async move {
-            let serve = serve_connection(tcp_stream, remote_addr, tls_acceptor, app_state);
+            let _slot = slot;
+            let started = Arc::new(std::sync::atomic::AtomicBool::new(false));
+            let serve =
+                serve_connection(tcp_stream, remote_addr, tls_acceptor, app_state, started.clone());
+            // Drop a connection that has not sent a request head in time
+            // (stalled TLS handshake or request), so it cannot hold a slot.
+            let deadline = async {
+                tokio::time::sleep(HANDSHAKE_TIMEOUT).await;
+                if started.load(std::sync::atomic::Ordering::Relaxed) {
+                    std::future::pending::<()>().await;
+                }
+            };
             tokio::select! {
                 _ = serve => {}
+                _ = deadline => {
+                    tracing::warn!("Closed connection from {remote_addr}: no request within {HANDSHAKE_TIMEOUT:?}");
+                }
                 // Hard-drop the connection when the server is stopped.
                 _ = cancel.cancelled() => {}
             }
@@ -450,7 +487,17 @@ async fn serve_connection(
     remote_addr: SocketAddr,
     tls_acceptor: Option<tokio_rustls::TlsAcceptor>,
     app_state: AppState,
+    started: Arc<std::sync::atomic::AtomicBool>,
 ) {
+    // HTTP/1 only: LocalSend and browsers speak it (TLS offers no h2), and an
+    // idle HTTP/2 connection would escape the header read timeout below.
+    let mut builder = Builder::new(TokioExecutor::new()).http1_only();
+    // Bounds idle kept-alive connections and slow request heads after the
+    // first request (the first one is bounded by the caller).
+    builder
+        .http1()
+        .timer(TokioTimer::new())
+        .header_read_timeout(HANDSHAKE_TIMEOUT);
     let res = match tls_acceptor {
         Some(tls_acceptor) => {
             let tls_stream = match tls_acceptor.accept(tcp_stream).await {
@@ -475,10 +522,11 @@ async fn serve_connection(
                 }
             };
 
-            Builder::new(TokioExecutor::new())
+            builder
                 .serve_connection(
                     TokioIo::new(tls_stream),
                     hyper::service::service_fn(move |mut req: Request<Incoming>| {
+                        started.store(true, std::sync::atomic::Ordering::Relaxed);
                         req.extensions_mut()
                             .insert::<RequestClientInfo>(client_info.clone());
                         req.extensions_mut().insert::<AppState>(app_state.clone());
@@ -488,10 +536,11 @@ async fn serve_connection(
                 .await
         }
         None => {
-            Builder::new(TokioExecutor::new())
+            builder
                 .serve_connection(
                     TokioIo::new(tcp_stream),
                     hyper::service::service_fn(move |mut req: Request<Incoming>| {
+                        started.store(true, std::sync::atomic::Ordering::Relaxed);
                         req.extensions_mut()
                             .insert::<RequestClientInfo>(RequestClientInfo {
                                 ip: PeerIp::from_remote_addr(&remote_addr),

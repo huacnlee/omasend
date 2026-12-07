@@ -44,6 +44,10 @@ jobs:
       - run: cargo clippy --manifest-path ext/omasend/Cargo.toml --locked --all-targets -- -D warnings
       - run: cargo test --manifest-path ext/omasend/Cargo.toml --locked --features ui-tests --lib
       - run: cargo build --manifest-path ext/omasend/Cargo.toml --locked
+      - name: Test LocalSend server limits
+        # Unapproved peers must not be able to exhaust memory or connections.
+        if: runner.os == 'Linux'
+        run: cargo test --manifest-path ext/omasend/vendor/localsend/Cargo.toml --features http --test v2_limits
       - name: Check standalone TUI
         run: cargo clippy --manifest-path ext/omasend/Cargo.toml --locked --no-default-features --features tui --bin omasend-tui -- -D warnings
       - name: Test TUI update policy

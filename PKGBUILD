@@ -17,7 +17,7 @@ depends=(
   'openssl'
   'xdg-desktop-portal'
 )
-makedepends=('cargo' 'clang' 'pkgconf')
+makedepends=('cargo' 'clang' 'git' 'pkgconf')
 optdepends=('wl-clipboard: paste clipboard content on Wayland')
 options=('!debug')
 
@@ -28,13 +28,27 @@ source=()
 build() {
   export CARGO_TARGET_DIR="$srcdir/target"
   cd "$startdir"
-  cargo build --manifest-path ext/omasend/Cargo.toml --release --locked
+  # The executable has no interface of its own: bundle the TSX interface with
+  # the pinned NSH CLI and embed it through OMASEND_BUNDLE.
+  # makepkg's RUSTFLAGS together with its C flags make quickjs-jit fail to
+  # find its renamed macro crate (E0463); build all Rust without them.
+  unset RUSTFLAGS
+  scripts/setup-nightly.sh
+  .nsh/bin/nsh build --release -o "$srcdir/interface"
+  test -f "$srcdir/interface/bundle.js"
+  export OMASEND_BUNDLE="$srcdir/interface"
+  cargo build --manifest-path ext/omasend/Cargo.toml --release --locked --bin omasend
 }
 
 check() {
+  unset RUSTFLAGS
   export CARGO_TARGET_DIR="$srcdir/target"
   cd "$startdir"
   cargo test --manifest-path ext/omasend/Cargo.toml --locked --no-default-features
+  # Without an embedded interface the binary would only start with
+  # OMASEND_BUNDLE set; make sure the bundle made it in.
+  test -x "$srcdir/target/release/omasend"
+  ! grep -q "This build has no interface" "$srcdir/target/release/omasend"
 }
 
 package() {
