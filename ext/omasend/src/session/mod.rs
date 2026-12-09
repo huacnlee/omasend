@@ -393,7 +393,7 @@ impl Session {
         #[cfg(any(target_os = "ios", target_os = "android"))]
         self.input(self::mobile::photos());
         #[cfg(not(any(target_os = "ios", target_os = "android")))]
-        self.fail("The photo library is available on iOS");
+        self.fail("The photo library is only available on iOS and Android");
     }
 
     #[cfg(not(any(target_os = "ios", target_os = "android")))]

@@ -2,7 +2,7 @@
 // the history sheet. Finished transfers also raise a toast.
 import { Image, Scroll, Text, View, platform, signal, windowSize } from "nsh";
 import { Button, Dialog, ToolButton, Textarea, toast } from "./ui";
-import { Omasend, sizeLabel, state, t } from "./state";
+import { Omasend, sizeLabel, state, t, transferErrorText } from "./state";
 import { preview } from "./preview";
 
 type Transfer = ReturnType<typeof Omasend.snapshot>["transfers"][number];
@@ -17,7 +17,7 @@ function statusLabel(item: Transfer) {
     return t(item.sending ? "status.sending" : "status.receiving");
   }
   if (item.status === "completed") return t(item.sending ? "status.sent" : "status.received");
-  if (item.status === "failed") return item.error || t("status.failed");
+  if (item.status === "failed") return item.error ? transferErrorText(item.error) : t("status.failed");
   return t("status.cancelled");
 }
 
@@ -28,7 +28,10 @@ function percent(item: Transfer) {
 function when(item: Transfer) {
   const d = new Date(item.when);
   const pad = (n: number) => String(n).padStart(2, "0");
-  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const time = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  // Brazilian dates put the day first: 04/12 rather than 12-04.
+  if (state().language === "pt-BR") return `${pad(d.getDate())}/${pad(d.getMonth() + 1)} ${time}`;
+  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${time}`;
 }
 
 function statusColor(item: Transfer) {

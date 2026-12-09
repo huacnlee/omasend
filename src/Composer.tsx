@@ -4,7 +4,7 @@ import { Image, Scroll, Text, View, platform, signal } from "nsh";
 import { Button, Dialog, TERMINAL, Textarea } from "./ui";
 import { Active, TransferRecord, historyOpen } from "./Activity";
 import { surfaceOpen } from "./Settings";
-import { Omasend, sizeLabel, state, t } from "./state";
+import { Omasend, sizeLabel, state, t, transferErrorText } from "./state";
 import { Emblem } from "./Emblem";
 import { preview } from "./preview";
 
@@ -96,7 +96,7 @@ function ItemCard(props: { item: () => Item }) {
     }
     if (live.status === "completed") return { text: t("status.sent"), ratio: -1 };
     if (live.status === "cancelled") return { text: t("status.cancelled"), ratio: -1 };
-    return { text: live.error || t("status.failed"), ratio: -1 };
+    return { text: live.error ? transferErrorText(live.error) : t("status.failed"), ratio: -1 };
   };
   const label = () =>
     item().kind === "text" ? sizeLabel(item().size) : `${item().name} · ${sizeLabel(item().size)}`;

@@ -11,7 +11,7 @@ import { preview } from "./src/preview";
 import { Emblem } from "./src/Emblem";
 import { Nearby } from "./src/Nearby";
 import { AppMenu, Surfaces, UpdateStatus, applySavedTheme, surfaceOpen } from "./src/Settings";
-import { Omasend, state, t } from "./src/state";
+import { Omasend, errorText, state, t } from "./src/state";
 
 function ErrorNotice() {
   const raw = () => state().error;
@@ -28,7 +28,7 @@ function ErrorNotice() {
       )}
       <View class="flex-1 gap-1">
         <Text class="font-bold text-foreground">{t(port() ? "error.notice_unavailable" : "error.notice_title")}</Text>
-        <Text class="text-[11px] text-muted-foreground">{port() ? t("error.notice_port") : raw()}</Text>
+        <Text class="text-[11px] text-muted-foreground">{port() ? t("error.notice_port") : errorText(raw())}</Text>
       </View>
       <View class="flex-row items-center gap-1 self-center">
         <ToolButton icon="copy" label={t("action.copy_error")} onPress={() => Omasend.copyText(raw())} />

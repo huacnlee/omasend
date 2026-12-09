@@ -214,7 +214,7 @@ pub struct Snapshot {
     pub error: String,
     /// Whether sending is possible now.
     pub can_send: bool,
-    /// The interface language code ("en", "zh-CN").
+    /// The interface language code ("en", "zh-CN", "pt-BR").
     pub language: String,
     /// The update status line, empty when there is nothing to say.
     pub update: String,
@@ -529,7 +529,7 @@ impl Omasend {
         session().copy_received(&id);
     }
 
-    /// Sets the interface language ("en", "zh-CN").
+    /// Sets the interface language ("en", "zh-CN", "pt-BR").
     pub fn set_language(code: String) {
         let _entered = runtime().enter();
         session().set_language(omasend::i18n::Language::from_locale(&code));
@@ -539,6 +539,20 @@ impl Omasend {
     pub fn text(key: String) -> String {
         let _entered = runtime().enter();
         session().language.get_untracked().text(&key).to_string()
+    }
+
+    /// An application error as the interface shows it, in the current language.
+    /// The English original stays in the snapshot for logs and bug reports.
+    pub fn error_text(error: String) -> String {
+        let _entered = runtime().enter();
+        session().language.get_untracked().error(&error)
+    }
+
+    /// A failed transfer's error as the interface shows it, without transport
+    /// details, in the current language.
+    pub fn transfer_error_text(error: String) -> String {
+        let _entered = runtime().enter();
+        session().language.get_untracked().transfer_error(&error)
     }
 
     /// Checks for a new release now and shows the result.

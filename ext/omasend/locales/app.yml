@@ -4,613 +4,912 @@ _version: 2
 status.done:
   en: "Done"
   zh-CN: "完成"
+  pt-BR: "Concluído"
 status.copied:
   en: "Copied"
   zh-CN: "已复制"
+  pt-BR: "Copiado"
 status.average_speed:
   en: "Average speed"
   zh-CN: "平均速度"
+  pt-BR: "Velocidade média"
 status.connecting:
   en: "Connecting…"
   zh-CN: "正在连接…"
+  pt-BR: "Conectando…"
 status.disconnected:
   en: "Disconnected"
   zh-CN: "未连接"
+  pt-BR: "Desconectado"
 status.searching:
   en: "Searching for devices…"
   zh-CN: "正在搜索设备…"
+  pt-BR: "Procurando dispositivos…"
 status.connected:
   en: "Connected"
   zh-CN: "已连接"
+  pt-BR: "Conectado"
 status.preparing:
   en: "Preparing…"
   zh-CN: "正在准备…"
+  pt-BR: "Preparando…"
 status.starting:
   en: "Starting…"
   zh-CN: "正在启动…"
+  pt-BR: "Iniciando…"
 status.waiting:
   en: "Waiting for receiver"
   zh-CN: "等待对方接受"
+  pt-BR: "Aguardando o destinatário"
 status.sending:
   en: "Sending"
   zh-CN: "正在发送"
+  pt-BR: "Enviando"
 status.receiving:
   en: "Receiving"
   zh-CN: "正在接收"
+  pt-BR: "Recebendo"
 status.sent:
   en: "Sent"
   zh-CN: "已发送"
+  pt-BR: "Enviado"
 status.received:
   en: "Received"
   zh-CN: "已接收"
+  pt-BR: "Recebido"
 status.cancelled:
   en: "Cancelled"
   zh-CN: "已取消"
+  pt-BR: "Cancelado"
 status.failed:
   en: "Failed"
   zh-CN: "失败"
+  pt-BR: "Falhou"
 
 error.peer_unreachable:
   en: "Cannot connect to the receiver. Make sure it is online and try again"
   zh-CN: "无法连接接收方，请确认对方在线后重试"
+  pt-BR: "Não foi possível conectar ao destinatário. Verifique se ele está on-line e tente novamente"
 error.peer_timeout:
   en: "The receiver did not respond. Try again"
   zh-CN: "接收方响应超时，请重试"
+  pt-BR: "O destinatário não respondeu. Tente novamente"
 error.peer_identity:
   en: "Could not verify the receiver. Check its identity and try again"
   zh-CN: "无法验证接收方身份，请确认对方身份后重试"
+  pt-BR: "Não foi possível verificar o destinatário. Confira a identidade dele e tente novamente"
 error.peer_pin:
   en: "The receiver requires a PIN"
   zh-CN: "接收方需要 PIN 码"
+  pt-BR: "O destinatário exige um PIN"
 error.peer_declined:
   en: "The receiver declined the transfer"
   zh-CN: "接收方拒绝了传输"
+  pt-BR: "O destinatário recusou a transferência"
 error.peer_busy:
   en: "The receiver is busy. Try again shortly"
   zh-CN: "接收方正忙，请稍后重试"
+  pt-BR: "O destinatário está ocupado. Tente novamente em instantes"
 error.checksum_retry:
   en: "File verification failed. Try sending again"
   zh-CN: "文件校验失败，请重新发送"
+  pt-BR: "Falha na verificação do arquivo. Tente enviar novamente"
 error.transfer_generic:
   en: "Transfer failed. View logs for details"
   zh-CN: "传输失败，可查看日志了解详情"
+  pt-BR: "Falha na transferência. Veja os logs para mais detalhes"
 error.clipboard_empty:
   en: "Clipboard is empty"
   zh-CN: "剪贴板为空"
+  pt-BR: "A área de transferência está vazia"
 error.clipboard_image_format:
   en: "Copy the image as PNG or JPEG"
   zh-CN: "请将图片复制为 PNG 或 JPEG"
+  pt-BR: "Copie a imagem como PNG ou JPEG"
 error.network_task:
   en: "Network task stopped"
   zh-CN: "网络任务已停止"
+  pt-BR: "A tarefa de rede parou"
 error.file_task:
   en: "File preparation stopped"
   zh-CN: "文件准备任务已停止"
+  pt-BR: "A preparação dos arquivos parou"
 error.clipboard_task:
   en: "Clipboard task stopped"
   zh-CN: "剪贴板任务已停止"
+  pt-BR: "A tarefa da área de transferência parou"
 error.no_runtime_dir:
   en: "XDG_RUNTIME_DIR is not set; start Omasend in your Wayland session"
   zh-CN: "未设置 XDG_RUNTIME_DIR；请在 Wayland 会话中启动 Omasend"
+  pt-BR: "XDG_RUNTIME_DIR não está definido; inicie o Omasend na sua sessão Wayland"
 error.clipboard_tmp_kind:
   en: "Clipboard temporary directory is not a directory"
   zh-CN: "剪贴板临时路径不是目录"
+  pt-BR: "O diretório temporário da área de transferência não é um diretório"
 error.clipboard_tmp_mode:
   en: "Clipboard temporary directory must be private (mode 700)"
   zh-CN: "剪贴板临时目录必须为私有目录（权限 700）"
+  pt-BR: "O diretório temporário da área de transferência deve ser privado (modo 700)"
 error.clipboard_timeout:
   en: "Clipboard did not respond"
   zh-CN: "剪贴板未响应"
+  pt-BR: "A área de transferência não respondeu"
 error.wl_clipboard_missing:
   en: "Install wl-clipboard to paste from Wayland"
   zh-CN: "请安装 wl-clipboard 以读取 Wayland 剪贴板"
+  pt-BR: "Instale o wl-clipboard para colar no Wayland"
 error.clipboard_unreadable:
   en: "Cannot read clipboard; copy something first"
   zh-CN: "无法读取剪贴板，请先复制内容"
+  pt-BR: "Não foi possível ler a área de transferência; copie algo primeiro"
 error.clipboard_media_timeout:
   en: "Clipboard media read timed out"
   zh-CN: "读取剪贴板媒体超时"
+  pt-BR: "Tempo esgotado ao ler a mídia da área de transferência"
 error.clipboard_media_changed:
   en: "Clipboard media is empty or changed; copy it again"
   zh-CN: "剪贴板媒体为空或已变化，请重新复制"
+  pt-BR: "A mídia da área de transferência está vazia ou mudou; copie-a novamente"
 error.clipboard_output:
   en: "Cannot read clipboard output"
   zh-CN: "无法读取剪贴板输出"
+  pt-BR: "Não foi possível ler a saída da área de transferência"
 error.clipboard_text_timeout:
   en: "Clipboard text read timed out"
   zh-CN: "读取剪贴板文本超时"
+  pt-BR: "Tempo esgotado ao ler o texto da área de transferência"
 error.clipboard_text_large:
   en: "Clipboard text exceeds 16 MB; send it as a file"
   zh-CN: "剪贴板文本超过 16 MB，请作为文件发送"
+  pt-BR: "O texto da área de transferência passa de 16 MB; envie-o como arquivo"
 error.clipboard_changed:
   en: "Clipboard changed; copy the content again"
   zh-CN: "剪贴板已变化，请重新复制内容"
+  pt-BR: "A área de transferência mudou; copie o conteúdo novamente"
 error.clipboard_text_empty:
   en: "Clipboard text is empty"
   zh-CN: "剪贴板文本为空"
+  pt-BR: "O texto da área de transferência está vazio"
 error.symlink:
   en: "Choose the original file instead of a symbolic link"
   zh-CN: "请选择原始文件，而非符号链接"
+  pt-BR: "Escolha o arquivo original em vez de um link simbólico"
 error.empty_folder:
   en: "This folder contains no files; LocalSend cannot transfer empty folders"
   zh-CN: "该文件夹没有文件；LocalSend 无法传输空文件夹"
+  pt-BR: "Esta pasta não contém arquivos; o LocalSend não transfere pastas vazias"
 error.too_many_files:
   en: "Select at most 10,000 files per transfer"
   zh-CN: "每次传输最多选择 10,000 个文件"
+  pt-BR: "Selecione no máximo 10.000 arquivos por transferência"
 error.deep_folder:
   en: "Folder nesting exceeds 128 levels"
   zh-CN: "文件夹嵌套超过 128 层"
+  pt-BR: "A pasta tem mais de 128 níveis de subpastas"
 error.name_utf8:
   en: "File name is not valid UTF-8"
   zh-CN: "文件名不是有效的 UTF-8"
+  pt-BR: "O nome do arquivo não é UTF-8 válido"
 error.name_missing:
   en: "Missing file name"
   zh-CN: "缺少文件名"
+  pt-BR: "Nome de arquivo ausente"
 error.name_invalid:
   en: "Invalid file name"
   zh-CN: "文件名无效"
+  pt-BR: "Nome de arquivo inválido"
 error.path_unsafe:
   en: "Unsafe relative file path"
   zh-CN: "相对文件路径不安全"
+  pt-BR: "Caminho relativo de arquivo inseguro"
 error.path_absolute:
   en: "Absolute file paths are not accepted"
   zh-CN: "不接受绝对文件路径"
+  pt-BR: "Caminhos absolutos de arquivo não são aceitos"
 error.sender_stopped:
   en: "Sender stopped responding"
   zh-CN: "发送方停止响应"
+  pt-BR: "O remetente parou de responder"
 error.cancelled:
   en: "Transfer cancelled"
   zh-CN: "传输已取消"
+  pt-BR: "Transferência cancelada"
 error.checksum:
   en: "File checksum did not match"
   zh-CN: "文件校验失败"
+  pt-BR: "O checksum do arquivo não confere"
 error.overlong:
   en: "Received more data than offered"
   zh-CN: "接收的数据超出了声明大小"
+  pt-BR: "Foram recebidos mais dados do que o anunciado"
 error.clipboard_unsupported:
   en: "Clipboard has no supported files, images, videos or text"
   zh-CN: "剪贴板中没有支持的文件、图片、视频或文本"
+  pt-BR: "A área de transferência não tem arquivos, imagens, vídeos ou textos compatíveis"
 error.clipboard_empty_retry:
   en: "Clipboard is empty; copy the content again"
   zh-CN: "剪贴板为空，请重新复制内容"
+  pt-BR: "A área de transferência está vazia; copie o conteúdo novamente"
 error.clipboard_list_utf8:
   en: "File clipboard is not UTF-8"
   zh-CN: "剪贴板文件列表不是 UTF-8"
+  pt-BR: "A lista de arquivos da área de transferência não é UTF-8"
 error.clipboard_uri:
   en: "Invalid clipboard file URI"
   zh-CN: "剪贴板文件 URI 无效"
+  pt-BR: "URI de arquivo inválida na área de transferência"
 error.clipboard_uri_remote:
   en: "Clipboard URI is not a local file"
   zh-CN: "剪贴板 URI 不是本地文件"
+  pt-BR: "A URI da área de transferência não é um arquivo local"
 error.clipboard_uri_extra:
   en: "File URI has a query or fragment"
   zh-CN: "文件 URI 包含查询或片段"
+  pt-BR: "A URI do arquivo contém parâmetros de consulta ou fragmento"
 error.clipboard_path:
   en: "Invalid clipboard file path"
   zh-CN: "剪贴板文件路径无效"
+  pt-BR: "Caminho de arquivo inválido na área de transferência"
 error.clipboard_no_files:
   en: "Clipboard contains no local files"
   zh-CN: "剪贴板中没有本地文件"
+  pt-BR: "A área de transferência não contém arquivos locais"
 error.clipboard_text_utf8:
   en: "Clipboard text is not UTF-8"
   zh-CN: "剪贴板文本不是 UTF-8"
+  pt-BR: "O texto da área de transferência não é UTF-8"
 error.clipboard_media_type:
   en: "Unsupported clipboard media type"
   zh-CN: "不支持该剪贴板媒体类型"
+  pt-BR: "Tipo de mídia da área de transferência não suportado"
 error.no_response:
   en: "The receiver did not respond"
   zh-CN: "接收方未响应"
+  pt-BR: "O destinatário não respondeu"
 error.no_files_accepted:
   en: "The receiver accepted no files"
   zh-CN: "接收方未接受任何文件"
+  pt-BR: "O destinatário não aceitou nenhum arquivo"
 error.unknown_file_id:
   en: "Receiver returned an unknown file ID"
   zh-CN: "接收方返回了未知的文件 ID"
+  pt-BR: "O destinatário retornou um ID de arquivo desconhecido"
 error.too_large:
   en: "Transfer is too large"
   zh-CN: "传输内容过大"
+  pt-BR: "A transferência é grande demais"
 error.network_service:
   en: "Network service stopped"
   zh-CN: "网络服务已停止"
+  pt-BR: "O serviço de rede parou"
 error.downloads_create:
   en: "Cannot create Downloads folder"
   zh-CN: "无法创建下载文件夹"
+  pt-BR: "Não foi possível criar a pasta Downloads"
 error.downloads_missing:
   en: "Cannot locate your Downloads folder"
   zh-CN: "无法找到下载文件夹"
+  pt-BR: "Não foi possível localizar sua pasta Downloads"
 error.port_in_use:
   en: "Cannot listen for LocalSend transfers; another app may be using port 53317"
   zh-CN: "无法监听 LocalSend 传输；其他应用可能正在使用端口 53317"
+  pt-BR: "Não foi possível escutar transferências do LocalSend; outro app pode estar usando a porta 53317"
 error.multicast:
   en: "Multicast unavailable; trying local network discovery"
   zh-CN: "组播不可用，正在尝试局域网发现"
+  pt-BR: "Multicast indisponível; tentando a descoberta na rede local"
 error.transfer_task:
   en: "Transfer task stopped"
   zh-CN: "传输任务已停止"
+  pt-BR: "A tarefa de transferência parou"
 error.encryption_required:
   en: "An encrypted connection is required"
   zh-CN: "需要加密连接"
+  pt-BR: "É necessária uma conexão criptografada"
 error.offer_range:
   en: "Offer must contain between 1 and 10,000 files"
   zh-CN: "传输请求必须包含 1 至 10,000 个文件"
+  pt-BR: "A oferta deve conter entre 1 e 10.000 arquivos"
 error.file_id_mismatch:
   en: "File ID does not match its metadata"
   zh-CN: "文件 ID 与元数据不匹配"
+  pt-BR: "O ID do arquivo não corresponde aos metadados"
 error.folder_symlink:
   en: "Folder contains a symbolic link"
   zh-CN: "文件夹包含符号链接"
+  pt-BR: "A pasta contém um link simbólico"
 error.folder_special:
   en: "Folder contains a special file"
   zh-CN: "文件夹包含特殊文件"
+  pt-BR: "A pasta contém um arquivo especial"
 error.clipboard_file_gone:
   en: "Clipboard file no longer exists"
   zh-CN: "剪贴板中的文件已不存在"
+  pt-BR: "O arquivo da área de transferência não existe mais"
 
 update.install:
   en: "Install %{name}…"
   zh-CN: "安装 %{name}…"
+  pt-BR: "Instalar %{name}…"
 update.downloading:
   en: "Downloading update…"
   zh-CN: "正在下载更新…"
+  pt-BR: "Baixando atualização…"
 update.installing:
   en: "Installing update…"
   zh-CN: "正在安装更新…"
+  pt-BR: "Instalando atualização…"
 update.restart:
   en: "Restart to update"
   zh-CN: "重启以完成更新"
+  pt-BR: "Reiniciar para atualizar"
 update.failed_retry:
   en: "Update failed · Retry"
   zh-CN: "更新失败 · 重试"
+  pt-BR: "Falha na atualização · Tentar novamente"
 update.finish_first:
   en: "Finish transfers and clear Outbox before restarting"
   zh-CN: "请先完成传输并清空待发送内容，再重启"
+  pt-BR: "Conclua as transferências e esvazie a Caixa de saída antes de reiniciar"
 update.checking:
   en: "Checking for updates…"
   zh-CN: "正在检查更新…"
+  pt-BR: "Verificando atualizações…"
 update.current:
   en: "Up to date"
   zh-CN: "已是最新版本"
+  pt-BR: "Atualizado"
 update.none:
   en: "No releases yet"
   zh-CN: "暂无发布版本"
+  pt-BR: "Nenhuma versão publicada ainda"
 update.check_failed:
   en: "Update check failed"
   zh-CN: "检查更新失败"
+  pt-BR: "Falha ao verificar atualizações"
 
 action.check_update:
   en: "Check for update"
   zh-CN: "检查更新"
+  pt-BR: "Verificar atualizações"
 action.about:
   en: "About…"
   zh-CN: "关于…"
+  pt-BR: "Sobre…"
 action.theme:
   en: "Theme"
   zh-CN: "主题"
+  pt-BR: "Tema"
 action.language:
   en: "Language"
   zh-CN: "语言"
+  pt-BR: "Idioma"
 action.logs:
   en: "Logs…"
   zh-CN: "日志…"
+  pt-BR: "Logs…"
 action.copy:
   en: "Copy"
   zh-CN: "复制"
+  pt-BR: "Copiar"
 action.clear:
   en: "Clear"
   zh-CN: "清空"
+  pt-BR: "Limpar"
 action.clear_history:
   en: "Clear transfer history"
   zh-CN: "清空传输记录"
+  pt-BR: "Limpar histórico de transferências"
 action.menu:
   en: "Menu"
   zh-CN: "菜单"
+  pt-BR: "Menu"
 action.paste:
   en: "Paste"
   zh-CN: "粘贴"
+  pt-BR: "Colar"
 action.add_files_ellipsis:
   en: "Add files…"
   zh-CN: "添加文件…"
+  pt-BR: "Adicionar arquivos…"
 action.add_files:
   en: "Add files"
   zh-CN: "添加文件"
+  pt-BR: "Adicionar arquivos"
 action.exit:
   en: "Exit"
   zh-CN: "退出"
+  pt-BR: "Sair"
 action.retry:
   en: "Retry"
   zh-CN: "重试"
+  pt-BR: "Tentar novamente"
 action.dismiss:
   en: "Dismiss"
   zh-CN: "关闭提示"
+  pt-BR: "Dispensar"
 action.send:
   en: "Send"
   zh-CN: "发送"
+  pt-BR: "Enviar"
 action.preview_ellipsis:
   en: "Preview…"
   zh-CN: "预览…"
+  pt-BR: "Visualizar…"
 action.preview:
   en: "Preview"
   zh-CN: "预览"
+  pt-BR: "Visualizar"
 action.remove:
   en: "Remove"
   zh-CN: "移除"
+  pt-BR: "Remover"
 action.cancel:
   en: "Cancel"
   zh-CN: "取消"
+  pt-BR: "Cancelar"
 action.open:
   en: "Open"
   zh-CN: "打开"
+  pt-BR: "Abrir"
 action.show_in_files:
   en: "Show in Files"
   zh-CN: "显示位置"
+  pt-BR: "Mostrar na pasta"
 action.show_text:
   en: "Show Text"
   zh-CN: "显示文本"
+  pt-BR: "Mostrar texto"
 action.decline:
   en: "Decline"
   zh-CN: "拒绝"
+  pt-BR: "Recusar"
 action.accept:
   en: "Accept"
   zh-CN: "接受"
+  pt-BR: "Aceitar"
 action.close:
   en: "Close"
   zh-CN: "关闭"
+  pt-BR: "Fechar"
 action.expand:
   en: "Expand"
   zh-CN: "展开"
+  pt-BR: "Expandir"
 action.collapse:
   en: "Collapse"
   zh-CN: "收起"
+  pt-BR: "Recolher"
 action.show_earlier:
   en: "Show earlier"
   zh-CN: "展开更早记录"
+  pt-BR: "Mostrar anteriores"
 action.select_device:
   en: "Select %{name}"
   zh-CN: "选择 %{name}"
+  pt-BR: "Selecionar %{name}"
 action.send_to:
   en: "Send to %{name}"
   zh-CN: "发送到 %{name}"
+  pt-BR: "Enviar para %{name}"
 
 dialog.received_text:
   en: "Received text"
   zh-CN: "收到的文本"
+  pt-BR: "Texto recebido"
 
 about.title:
   en: "About Omasend"
   zh-CN: "关于 Omasend"
+  pt-BR: "Sobre o Omasend"
 about.protocol:
   en: "Native client for the LocalSend protocol %{name}"
   zh-CN: "LocalSend 协议 %{name} 的原生客户端"
+  pt-BR: "Cliente nativo do protocolo LocalSend %{name}"
 about.credit:
   en: "Discovery, encryption and transfers come from LocalSend"
   zh-CN: "设备发现、加密与传输均来自 LocalSend"
+  pt-BR: "Descoberta, criptografia e transferências vêm do LocalSend"
 
 theme.system:
   en: "System"
   zh-CN: "跟随系统"
+  pt-BR: "Sistema"
 theme.light:
   en: "Light"
   zh-CN: "浅色"
+  pt-BR: "Claro"
 theme.dark:
   en: "Dark"
   zh-CN: "深色"
+  pt-BR: "Escuro"
 
 logs.title:
   en: "Logs"
   zh-CN: "日志"
+  pt-BR: "Logs"
 logs.empty:
   en: "No logs yet"
   zh-CN: "暂无日志"
+  pt-BR: "Nenhum log ainda"
 logs.copied:
   en: "Copied"
   zh-CN: "已复制"
+  pt-BR: "Copiado"
 
 history.to_lower:
   en: "to %{name}"
   zh-CN: "至 %{name}"
+  pt-BR: "para %{name}"
 history.to:
   en: "To %{name}"
   zh-CN: "发送至 %{name}"
+  pt-BR: "Para %{name}"
 history.from:
   en: "From %{name}"
   zh-CN: "来自 %{name}"
+  pt-BR: "De %{name}"
 history.title:
   en: "Transfer history"
   zh-CN: "传输记录"
+  pt-BR: "Histórico de transferências"
 history.session:
   en: "This session"
   zh-CN: "本次会话"
+  pt-BR: "Esta sessão"
 history.empty:
   en: "No transfers yet"
   zh-CN: "暂无传输记录"
+  pt-BR: "Nenhuma transferência ainda"
 history.item_one:
   en: "%{count} item"
   zh-CN: "%{count} 项"
+  pt-BR: "%{count} item"
 history.item_other:
   en: "%{count} items"
   zh-CN: "%{count} 项"
+  pt-BR: "%{count} itens"
 history.file_one:
   en: "%{count} file"
   zh-CN: "%{count} 个文件"
+  pt-BR: "%{count} arquivo"
 history.file_other:
   en: "%{count} files"
   zh-CN: "%{count} 个文件"
+  pt-BR: "%{count} arquivos"
 
 composer.choose_device:
   en: "Choose a nearby device"
   zh-CN: "请选择附近的设备"
+  pt-BR: "Escolha um dispositivo próximo"
 composer.empty:
   en: "Nothing added yet"
   zh-CN: "尚未添加内容"
+  pt-BR: "Nada adicionado ainda"
 composer.outbox:
   en: "Outbox"
   zh-CN: "待发送"
+  pt-BR: "Caixa de saída"
 composer.drop_hint:
   en: "Drop something here"
   zh-CN: "将内容拖到这里"
+  pt-BR: "Solte algo aqui"
 composer.drop_kinds:
   en: "Files, folders, images or a few words."
   zh-CN: "文件、文件夹、图片或文字。"
+  pt-BR: "Arquivos, pastas, imagens ou algumas palavras."
 composer.add_to_omasend:
   en: "Add to Omasend"
   zh-CN: "添加到 Omasend"
+  pt-BR: "Adicionar ao Omasend"
 composer.add_first:
   en: "Add something to send first"
   zh-CN: "请先添加要发送的内容"
+  pt-BR: "Adicione algo para enviar primeiro"
 
 nearby.identity_unverified:
   en: "Nearby device identity could not be verified"
   zh-CN: "无法验证附近设备的身份，请检查对方是否重启或更换了应用"
+  pt-BR: "Não foi possível verificar a identidade do dispositivo próximo"
 nearby.unreachable:
   en: "Could not connect to nearby device"
   zh-CN: "无法连接附近设备，请检查对方应用和网络连接"
+  pt-BR: "Não foi possível conectar ao dispositivo próximo"
 nearby.title:
   en: "Nearby"
   zh-CN: "附近设备"
+  pt-BR: "Por perto"
 nearby.you:
   en: "You"
   zh-CN: "本机"
+  pt-BR: "Você"
 nearby.looking:
   en: "Looking for devices… Open LocalSend on the same Wi-Fi."
   zh-CN: "正在查找设备… 请在同一 Wi-Fi 下打开 LocalSend。"
+  pt-BR: "Procurando dispositivos… Abra o LocalSend na mesma rede Wi-Fi."
 
 receive.destination:
   en: "Save to your Downloads folder"
   zh-CN: "保存到下载文件夹"
+  pt-BR: "Salvar na sua pasta Downloads"
 receive.title:
   en: "%{name} wants to send"
   zh-CN: "%{name} 想要发送文件"
+  pt-BR: "%{name} quer enviar"
 
 app.tagline:
   en: "Copy, paste, and send to your other devices."
   zh-CN: "复制、粘贴，发送到其他设备。"
+  pt-BR: "Copie, cole e envie para seus outros dispositivos."
 action.add_folder_ellipsis:
   en: "Add folder…"
   zh-CN: "添加文件夹…"
+  pt-BR: "Adicionar pasta…"
 action.add_message:
   en: "Add message"
   zh-CN: "添加文字"
+  pt-BR: "Adicionar mensagem"
 message.title:
   en: "Message"
   zh-CN: "文字"
+  pt-BR: "Mensagem"
 message.placeholder:
   en: "Write a message…"
   zh-CN: "输入要发送的文字…"
+  pt-BR: "Escreva uma mensagem…"
 
 theme.reload:
   en: "Reload system theme"
   zh-CN: "重新载入系统主题"
+  pt-BR: "Recarregar tema do sistema"
 action.refresh:
   en: "Refresh"
   zh-CN: "刷新"
+  pt-BR: "Atualizar"
 about.native_shell:
   en: "Interface built with Native Shell in TSX, on a Rust core."
   zh-CN: "界面使用 Native Shell 的 TSX 构建，核心为 Rust。"
+  pt-BR: "Interface feita com Native Shell em TSX, sobre um núcleo em Rust."
 about.source:
   en: "Source code"
   zh-CN: "源代码"
+  pt-BR: "Código-fonte"
 update.available:
   en: "Version %{name} is available"
   zh-CN: "发现新版本 %{name}"
+  pt-BR: "A versão %{name} está disponível"
 update.view_release:
   en: "View release"
   zh-CN: "查看发布版本"
+  pt-BR: "Ver versão"
 
 action.back:
   en: "Back"
   zh-CN: "返回"
+  pt-BR: "Voltar"
 
 action.share:
   en: "Share…"
   zh-CN: "分享…"
+  pt-BR: "Compartilhar…"
 
 composer.mobile_hint:
   en: "Add files or paste to send"
   zh-CN: "添加文件或粘贴内容以发送"
+  pt-BR: "Adicione arquivos ou cole algo para enviar"
 
 action.photo_library:
   en: "Photos and videos"
   zh-CN: "照片与视频"
+  pt-BR: "Fotos e vídeos"
 action.browse_files:
   en: "Browse files"
   zh-CN: "浏览文件"
+  pt-BR: "Procurar arquivos"
 
 error.notice_unavailable:
   en: "LocalSend unavailable"
   zh-CN: "LocalSend 暂不可用"
+  pt-BR: "LocalSend indisponível"
 error.notice_port:
   en: "Another app may be using port 53317. Close it, then reopen Omasend."
   zh-CN: "其他应用可能占用了端口 53317，关闭后重新打开 Omasend。"
+  pt-BR: "Outro app pode estar usando a porta 53317. Feche-o e abra o Omasend novamente."
 error.notice_title:
   en: "Action failed"
   zh-CN: "操作未完成"
+  pt-BR: "A ação falhou"
 action.copy_error:
   en: "Copy error details"
   zh-CN: "复制错误详情"
+  pt-BR: "Copiar detalhes do erro"
 action.dismiss_error:
   en: "Dismiss error"
   zh-CN: "收起错误提示"
+  pt-BR: "Dispensar erro"
 
 action.diagnostics:
   en: "Network diagnostics…"
   zh-CN: "网络诊断…"
+  pt-BR: "Diagnóstico de rede…"
 diagnostics.title:
   en: "Network diagnostics"
   zh-CN: "网络诊断"
+  pt-BR: "Diagnóstico de rede"
 diagnostics.intro:
   en: "Can't see other devices, or they can't see you? Run the checks, then copy the report and paste it into an AI assistant such as ChatGPT or Claude."
   zh-CN: "看不到其他设备，或者别人看不到你？运行检查后，复制报告并粘贴给 ChatGPT、Claude 等 AI 助手分析。"
+  pt-BR: "Não consegue ver outros dispositivos, ou eles não veem você? Execute as verificações, copie o relatório e cole-o num assistente de IA como o ChatGPT ou o Claude."
 diagnostics.peer_label:
   en: "Device IP to test (optional)"
   zh-CN: "要测试的设备 IP（可选）"
+  pt-BR: "IP do dispositivo a testar (opcional)"
 diagnostics.peer_placeholder:
   en: "e.g. 192.168.1.23"
   zh-CN: "例如 192.168.1.23"
+  pt-BR: "ex.: 192.168.1.23"
 diagnostics.peer_invalid:
   en: "Enter an IPv4 address such as 192.168.1.23, or leave it empty"
   zh-CN: "请输入 IPv4 地址（如 192.168.1.23），或留空"
+  pt-BR: "Digite um endereço IPv4 como 192.168.1.23, ou deixe em branco"
 diagnostics.run:
   en: "Run diagnostics"
   zh-CN: "开始诊断"
+  pt-BR: "Executar diagnóstico"
 diagnostics.run_again:
   en: "Run again"
   zh-CN: "重新诊断"
+  pt-BR: "Executar novamente"
 diagnostics.running:
   en: "Running…"
   zh-CN: "诊断中…"
+  pt-BR: "Executando…"
 diagnostics.report_label:
   en: "Report"
   zh-CN: "报告"
+  pt-BR: "Relatório"
 diagnostics.empty:
   en: "The report appears here. It takes about 15 seconds."
   zh-CN: "报告会显示在这里，大约需要 15 秒。"
+  pt-BR: "O relatório aparece aqui. Leva cerca de 15 segundos."
 diagnostics.step.basics:
   en: "Collecting app and system information…"
   zh-CN: "收集应用和系统信息…"
+  pt-BR: "Coletando informações do app e do sistema…"
 diagnostics.step.interfaces:
   en: "Reading network interfaces…"
   zh-CN: "读取网卡信息…"
+  pt-BR: "Lendo interfaces de rede…"
 diagnostics.step.routing:
   en: "Reading routes…"
   zh-CN: "读取路由…"
+  pt-BR: "Lendo rotas…"
 diagnostics.step.proxy:
   en: "Checking proxies and VPNs…"
   zh-CN: "检查代理和 VPN…"
+  pt-BR: "Verificando proxies e VPNs…"
 diagnostics.step.network:
   en: "Listening for devices and scanning the local network…"
   zh-CN: "监听设备广播并扫描局域网…"
+  pt-BR: "Escutando dispositivos e varrendo a rede local…"
 diagnostics.step.peer:
   en: "Testing the device you entered…"
   zh-CN: "测试你输入的设备…"
+  pt-BR: "Testando o dispositivo informado…"
 diagnostics.step.system:
   en: "Checking firewall…"
   zh-CN: "检查防火墙…"
+  pt-BR: "Verificando o firewall…"
 diagnostics.step.logs:
   en: "Adding recent logs…"
   zh-CN: "附加最近日志…"
+  pt-BR: "Adicionando logs recentes…"
 diagnostics.prompt:
   en: "I'm having trouble with device discovery or connections in Omasend, a file-sharing app that uses the LocalSend protocol (UDP multicast 224.0.0.167:53317 for discovery, HTTPS on TCP 53317 for transfers). Below is a diagnostics report the app collected automatically. It lists facts, not conclusions. Please analyze the likely cause and give me step-by-step fixes I can follow. If you need more information, tell me exactly which command to run."
   zh-CN: "我在使用 Omasend（一款使用 LocalSend 协议的文件传输应用：通过 UDP 组播 224.0.0.167:53317 发现设备，通过 TCP 53317 上的 HTTPS 传输文件）时遇到设备发现或连接问题。下面是应用自动收集的诊断报告，只列出事实，不含结论。请分析可能的原因，并给出我可以逐步操作的解决办法。如果需要更多信息，请告诉我具体要运行什么命令。"
+  pt-BR: "Estou com problemas de descoberta de dispositivos ou de conexão no Omasend, um app de compartilhamento de arquivos que usa o protocolo LocalSend (multicast UDP 224.0.0.167:53317 para descoberta, HTTPS na porta TCP 53317 para transferências). Abaixo está um relatório de diagnóstico coletado automaticamente pelo app. Ele lista fatos, não conclusões. Analise a causa provável e me dê uma solução passo a passo que eu possa seguir. Se precisar de mais informações, diga exatamente qual comando devo executar."
 diagnostics.problem:
   en: "**My problem:** <describe it here, e.g. \"my phone (192.168.1.23) and laptop see each other, but this computer sees neither\">"
   zh-CN: "**我的问题：**<请在这里描述，例如「我的手机（192.168.1.23）和笔记本能互相看到，但这台电脑两个都看不到」>"
+  pt-BR: "**Meu problema:** <descreva aqui, por exemplo \"meu celular (192.168.1.23) e meu notebook se veem, mas este computador não vê nenhum dos dois\">"
+
+error.clipboard_open:
+  en: "Cannot open the system clipboard"
+  zh-CN: "无法打开系统剪贴板"
+  pt-BR: "Não foi possível abrir a área de transferência do sistema"
+error.clipboard_image_wide:
+  en: "Clipboard image is too wide"
+  zh-CN: "剪贴板图片过宽"
+  pt-BR: "A imagem da área de transferência é larga demais"
+error.clipboard_image_tall:
+  en: "Clipboard image is too tall"
+  zh-CN: "剪贴板图片过高"
+  pt-BR: "A imagem da área de transferência é alta demais"
+error.clipboard_image_buffer:
+  en: "Clipboard image has an invalid pixel buffer"
+  zh-CN: "剪贴板图片的像素数据无效"
+  pt-BR: "A imagem da área de transferência tem dados de pixel inválidos"
+error.clipboard_unsupported_basic:
+  en: "Clipboard has no supported files, images or text"
+  zh-CN: "剪贴板中没有支持的文件、图片或文本"
+  pt-BR: "A área de transferência não tem arquivos, imagens ou textos compatíveis"
+error.clipboard_media_copy_again:
+  en: "Clipboard media changed; copy it again"
+  zh-CN: "剪贴板媒体已变化，请重新复制"
+  pt-BR: "A mídia da área de transferência mudou; copie-a novamente"
+error.clipboard_read_stopped:
+  en: "Clipboard read stopped"
+  zh-CN: "剪贴板读取已停止"
+  pt-BR: "A leitura da área de transferência parou"
+error.received_missing:
+  en: "Received file no longer exists"
+  zh-CN: "接收的文件已不存在"
+  pt-BR: "O arquivo recebido não existe mais"
+error.received_show:
+  en: "Cannot show the received file"
+  zh-CN: "无法显示接收的文件"
+  pt-BR: "Não foi possível mostrar o arquivo recebido"
+error.file_directory_missing:
+  en: "Missing file directory"
+  zh-CN: "缺少文件所在目录"
+  pt-BR: "Pasta do arquivo ausente"
+error.file_action:
+  en: "File action stopped"
+  zh-CN: "文件操作已停止"
+  pt-BR: "A ação no arquivo parou"
+error.drop_url:
+  en: "Invalid dropped file URL"
+  zh-CN: "拖入的文件 URL 无效"
+  pt-BR: "URL do arquivo arrastado inválida"
+error.drop_remote:
+  en: "Dropped item must be a local file"
+  zh-CN: "拖入的项目必须是本地文件"
+  pt-BR: "O item arrastado deve ser um arquivo local"
+error.drop_path:
+  en: "Invalid dropped file path"
+  zh-CN: "拖入的文件路径无效"
+  pt-BR: "Caminho do arquivo arrastado inválido"
+error.drop_relative:
+  en: "Dropped file path must be absolute"
+  zh-CN: "拖入的文件路径必须是绝对路径"
+  pt-BR: "O caminho do arquivo arrastado deve ser absoluto"
+error.photos_mobile:
+  en: "The photo library is only available on iOS and Android"
+  zh-CN: "照片图库仅在 iOS 和 Android 上可用"
+  pt-BR: "A galeria de fotos só está disponível no iOS e no Android"
+error.open_link:
+  en: "Cannot open link"
+  zh-CN: "无法打开链接"
+  pt-BR: "Não foi possível abrir o link"
+error.link_action:
+  en: "Link action stopped"
+  zh-CN: "打开链接的操作已停止"
+  pt-BR: "A abertura do link parou"
+error.app_storage:
+  en: "Cannot locate app storage"
+  zh-CN: "无法找到应用存储目录"
+  pt-BR: "Não foi possível localizar o armazenamento do app"
+error.app_documents:
+  en: "Cannot locate app Documents directory"
+  zh-CN: "无法找到应用的 Documents 目录"
+  pt-BR: "Não foi possível localizar a pasta Documentos do app"
+error.android_response:
+  en: "Invalid Android response"
+  zh-CN: "Android 返回了无效响应"
+  pt-BR: "Resposta inválida do Android"
+error.android_unavailable:
+  en: "Android services unavailable"
+  zh-CN: "Android 服务不可用"
+  pt-BR: "Serviços do Android indisponíveis"
+error.android_stopped:
+  en: "Android service stopped"
+  zh-CN: "Android 服务已停止"
+  pt-BR: "O serviço do Android parou"
+error.ios_response:
+  en: "Invalid iOS service response"
+  zh-CN: "iOS 服务返回了无效响应"
+  pt-BR: "Resposta inválida do serviço do iOS"
+error.invalid_path:
+  en: "Invalid file path"
+  zh-CN: "文件路径无效"
+  pt-BR: "Caminho de arquivo inválido"
