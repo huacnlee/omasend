@@ -235,9 +235,9 @@ jobs:
         with:
           workspaces: |
             ext/omasend -> target
-            .nsh/toolchain/7d701ea67e3d523094f681d453b73b5f7d87a5c8 -> target
+            .nsh/toolchain/24aaed6cad66d4456cbaae5145694dd9c1aafae0 -> target
           key: mobile-${{ matrix.platform }}
-      - name: Build NSH nightly CLI
+      - name: Build the NSH CLI
         run: |
           scripts/setup-nightly.sh
           echo "$PWD/.nsh/bin" >> "$GITHUB_PATH"

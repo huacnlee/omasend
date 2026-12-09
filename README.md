@@ -106,7 +106,7 @@ Some features described above remain to be restored in the new interface.
 
 ## Development and build
 
-Built with [Native Shell](https://github.com/longbridge/nsh) nightly and the
+Built with [Native Shell](https://github.com/longbridge/nsh) 0.9 and the
 [LocalSend Rust core](https://github.com/localsend/localsend).
 
 The app follows NSH's [`ext/` layout](https://nsh.dev/docs/nshm#an-apps-own-rust-ext):
@@ -120,7 +120,7 @@ nsh.json             "dependencies": { "omasend": { "path": "ext/omasend" } }
 ```
 
 With a recent stable Rust toolchain and your platform’s development libraries,
-build the pinned NSH nightly CLI once, then start the native development host,
+build the pinned NSH CLI (0.9.0) once, then start the native development host,
 which rebuilds on Rust source changes:
 
 ```sh

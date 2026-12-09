@@ -1,8 +1,8 @@
 #!/bin/sh
-# Build the CLI in its checkout so nshm-only apps link the same nightly crates.
+# Build the NSH CLI at the pinned release (v0.9.0) in its own checkout.
 set -eu
 cd "$(dirname "$0")/.."
-revision=7d701ea67e3d523094f681d453b73b5f7d87a5c8
+revision=24aaed6cad66d4456cbaae5145694dd9c1aafae0
 source_dir="$PWD/.nsh/toolchain/$revision"
 if [ ! -d "$source_dir/.git" ]; then
   git init -q "$source_dir"
