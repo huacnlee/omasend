@@ -7,6 +7,7 @@ async fn node(alias: &str, downloads: &std::path::Path) -> Node {
         port: 0,
         downloads: downloads.into(),
         discovery: false,
+        identity: None,
     })
     .await
     .unwrap()

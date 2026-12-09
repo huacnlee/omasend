@@ -1,4 +1,5 @@
 mod adapter;
+pub mod identity;
 mod receive;
 mod send;
 

@@ -5,7 +5,7 @@ use super::{
 };
 use anyhow::{Context, Result, ensure};
 use localsend::{
-    crypto::cert::{SelfSignedCert, generate_self_signed},
+    crypto::cert::SelfSignedCert,
     discovery::{
         self, DeviceChannel, DeviceIdentity, DiscoveredDevice, DiscoveryConfig, DiscoveryEvent,
         DiscoveryHandle, HttpChannel,
@@ -45,6 +45,9 @@ pub struct NodeConfig {
     pub port: u16,
     pub downloads: PathBuf,
     pub discovery: bool,
+    /// Where the device's certificate is kept between launches; `None`
+    /// makes a new identity each start (tests, short-lived peers).
+    pub identity: Option<PathBuf>,
 }
 
 impl NodeConfig {
@@ -59,6 +62,7 @@ impl NodeConfig {
             },
             downloads: super::downloads_directory()?,
             discovery: true,
+            identity: super::identity::default_path(),
         })
     }
 }
@@ -157,7 +161,11 @@ impl Node {
             .await
             .context("Cannot create Downloads folder")?;
         let downloads = tokio::fs::canonicalize(&config.downloads).await?;
-        let identity = Arc::new(tokio::task::spawn_blocking(generate_self_signed).await??);
+        let stored = config.identity.clone();
+        let identity = Arc::new(
+            tokio::task::spawn_blocking(move || super::identity::load_or_create(stored.as_deref()))
+                .await??,
+        );
         let (events, event_rx) = async_channel::unbounded();
         let (server_tx, server_rx) = mpsc::channel(128);
         let (stop_tx, stop_rx) = oneshot::channel();
