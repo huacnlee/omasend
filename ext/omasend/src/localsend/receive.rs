@@ -72,7 +72,16 @@ fn publish(downloads: &Path, staging: &Path, name: &str) -> Result<PathBuf> {
         )
         .map_err(std::io::Error::from);
         #[cfg(not(target_os = "android"))]
-        let result = root.hard_link(source, &target, &candidate);
+        let result = match root.hard_link(source, &target, &candidate) {
+            // FAT, exFAT and some network shares have no hard links. Linux
+            // reports that as EPERM (PermissionDenied), so only AlreadyExists
+            // skips the copy; a real permission problem fails the copy too.
+            Err(error) if error.kind() != std::io::ErrorKind::AlreadyExists => {
+                tracing::debug!(%error, kind = ?error.kind(), "Hard link failed; copying the received file");
+                copy_new(&root, source, &target, &candidate)
+            }
+            result => result,
+        };
         match result {
             Ok(()) => {
                 return Ok(downloads
@@ -84,6 +93,37 @@ fn publish(downloads: &Path, staging: &Path, name: &str) -> Result<PathBuf> {
         }
     }
     bail!("Too many files share the name {name}")
+}
+
+/// Publishes by copying, for file systems without hard links. The name is
+/// created exclusively, so an existing file (or symlink) is never replaced; a
+/// copy that fails part way is removed rather than left half written.
+#[cfg(not(target_os = "android"))]
+fn copy_new(
+    root: &Dir,
+    source: &std::ffi::OsStr,
+    target: &Dir,
+    name: &std::ffi::OsStr,
+) -> std::io::Result<()> {
+    let input = root.open(source)?.into_std();
+    let mut options = cap_std::fs::OpenOptions::new();
+    options.write(true).create_new(true);
+    let mut output = target.open_with(name, &options)?.into_std();
+    let result = (|| {
+        std::io::copy(&mut &input, &mut output)?;
+        let metadata = input.metadata()?;
+        let mut times = std::fs::FileTimes::new().set_modified(metadata.modified()?);
+        if let Ok(accessed) = metadata.accessed() {
+            times = times.set_accessed(accessed);
+        }
+        output.set_times(times)?;
+        output.sync_all()
+    })();
+    if result.is_err() {
+        drop(output);
+        let _ = target.remove_file(name);
+    }
+    result
 }
 
 pub(crate) struct ReceiveFile {
@@ -165,5 +205,43 @@ impl ReceiveFile {
             );
         }
         result
+    }
+}
+
+#[cfg(all(test, not(target_os = "android")))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn copying_publishes_new_names_only() {
+        let downloads = tempfile::tempdir().unwrap();
+        std::fs::write(downloads.path().join(".staging"), b"received").unwrap();
+        std::fs::write(downloads.path().join("taken.txt"), b"keep me").unwrap();
+        let root = Dir::open_ambient_dir(downloads.path(), ambient_authority()).unwrap();
+        let staging = std::ffi::OsStr::new(".staging");
+        let error = copy_new(&root, staging, &root, "taken.txt".as_ref()).unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::AlreadyExists);
+        assert_eq!(
+            std::fs::read(downloads.path().join("taken.txt")).unwrap(),
+            b"keep me"
+        );
+        copy_new(&root, staging, &root, "new.txt".as_ref()).unwrap();
+        assert_eq!(
+            std::fs::read(downloads.path().join("new.txt")).unwrap(),
+            b"received"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn copying_never_follows_a_symlink_at_the_name() {
+        let downloads = tempfile::tempdir().unwrap();
+        let outside = tempfile::tempdir().unwrap();
+        std::fs::write(downloads.path().join(".staging"), b"received").unwrap();
+        std::os::unix::fs::symlink(outside.path().join("victim"), downloads.path().join("link"))
+            .unwrap();
+        let root = Dir::open_ambient_dir(downloads.path(), ambient_authority()).unwrap();
+        assert!(copy_new(&root, ".staging".as_ref(), &root, "link".as_ref()).is_err());
+        assert!(!outside.path().join("victim").exists());
     }
 }
