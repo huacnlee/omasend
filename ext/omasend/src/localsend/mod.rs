@@ -3,7 +3,7 @@ mod receive;
 mod send;
 
 pub use adapter::{Handle, Node, NodeConfig, NodeProbe};
-pub use send::Upload;
+pub use send::{MESSAGE_LIMIT, Upload};
 
 use std::path::PathBuf;
 
