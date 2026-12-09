@@ -105,7 +105,3 @@ nsh-platform-ios = { version = "0.9", default-features = false, features = ["js"
 [target.'cfg(target_os = "android")'.dependencies]
 jni = { version = "0.21", optional = true }
 rustix = { version = "1", features = ["fs"] }
-
-# nsh-omarchy 0.4 (NSH 0.9) is not on crates.io yet.
-[patch.crates-io]
-nsh-omarchy = { git = "https://github.com/native-shell/nsh-omarchy", branch = "agent/nsh-0.9" }

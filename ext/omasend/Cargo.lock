@@ -3302,7 +3302,8 @@ dependencies = [
 [[package]]
 name = "nsh-omarchy"
 version = "0.4.0"
-source = "git+https://github.com/native-shell/nsh-omarchy?branch=agent%2Fnsh-0.9#ed3eba126a9d75551a54d262aa24a5ddb3483148"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "db0ed2d35a27d9e5d7404bc586bb1da8ba0bd9d69238b4ad6e996a33a58cda94"
 dependencies = [
  "chrono",
  "log",
@@ -5301,7 +5302,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b8050abb251097357e24aff63ba2c52a6309ecb7d23a5474023df960a02694d8"
 dependencies = [
  "annotate-snippets",
- "base64 0.23.1",
+ "base64 0.22.1",
  "encoding_rs_io",
  "granit-parser",
  "nohash-hasher",
