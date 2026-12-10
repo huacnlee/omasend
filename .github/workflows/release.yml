@@ -119,12 +119,16 @@ jobs:
       - name: Require native NSH backends
         run: python scripts/check-native-runtime.py
 
+      - name: Setup NSH
+        uses: native-shell/setup-nsh@v1
+        with:
+          version: v0.9.0
+
       - name: Bundle the TSX interface
         # Both binaries embed it through OMASEND_BUNDLE.
         shell: bash
         run: |
-          scripts/setup-nightly.sh
-          .nsh/bin/nsh build --release -o .nsh/interface
+          nsh build --release -o .nsh/interface
           echo "OMASEND_BUNDLE=$PWD/.nsh/interface" >> "$GITHUB_ENV"
 
       - name: Build release
@@ -233,14 +237,13 @@ jobs:
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
       - uses: Swatinem/rust-cache@v2
         with:
-          workspaces: |
-            ext/omasend -> target
-            .nsh/toolchain/24aaed6cad66d4456cbaae5145694dd9c1aafae0 -> target
+          workspaces: ext/omasend -> target
           key: mobile-${{ matrix.platform }}
-      - name: Build the NSH CLI
-        run: |
-          scripts/setup-nightly.sh
-          echo "$PWD/.nsh/bin" >> "$GITHUB_PATH"
+      - name: Setup NSH
+        uses: native-shell/setup-nsh@v1
+        with:
+          version: v0.9.0
+          components: ${{ matrix.platform }}
       - name: Test Android packaging
         if: matrix.platform == 'android'
         run: python scripts/test-android.py
