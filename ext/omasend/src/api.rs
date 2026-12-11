@@ -592,9 +592,7 @@ impl Omasend {
     /// Puts `text` on the clipboard.
     pub fn copy_text(text: String) {
         let _entered = runtime().enter();
-        // Nothing waits for the clipboard's answer.
-        #[allow(clippy::let_underscore_future)]
-        let _ = set_clipboard_text(text);
+        session().copy_text(&text);
     }
 
     /// Opens `url` in the browser.

@@ -7,6 +7,16 @@ use omasend::{
 };
 use std::io::Cursor;
 
+/// Puts `text` on the system clipboard. Every copy control in the app comes
+/// through here: NSH's ambient clipboard needs the core executor, which a
+/// module call does not have, so it panics instead of writing.
+pub(crate) fn copy(text: &str) -> Result<()> {
+    let mut clipboard = arboard::Clipboard::new().context("Cannot open the system clipboard")?;
+    clipboard
+        .set_text(text.to_owned())
+        .context("Cannot write the system clipboard")
+}
+
 pub(crate) fn paste() -> Result<Vec<SendItem>> {
     let mut clipboard = arboard::Clipboard::new().context("Cannot open the system clipboard")?;
     if let Ok(paths) = clipboard.get().file_list()

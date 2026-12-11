@@ -147,6 +147,26 @@ impl Session {
         });
     }
 
+    /// Puts `text` on the clipboard for every copy control: a received
+    /// message, the logs, the diagnosis and an error. Returns whether it was
+    /// written, after showing any error.
+    pub fn copy_text(&self, text: &str) -> bool {
+        #[cfg(not(any(target_os = "ios", target_os = "android")))]
+        match self::inputs::copy(text) {
+            Ok(()) => true,
+            Err(error) => {
+                self.fail(error);
+                false
+            }
+        }
+        #[cfg(any(target_os = "ios", target_os = "android"))]
+        {
+            #[allow(clippy::let_underscore_future)]
+            let _ = set_clipboard_text(text.to_owned());
+            true
+        }
+    }
+
     pub fn copy_received(&self, id: &str) {
         if let Some(text) = self
             .state
@@ -155,10 +175,8 @@ impl Session {
             .iter()
             .find(|t| t.id == id)
             .and_then(|t| t.received_text.clone())
+            && self.copy_text(&text)
         {
-            // Nothing waits for the clipboard's answer.
-            #[allow(clippy::let_underscore_future)]
-            let _ = set_clipboard_text(text);
             self.notify("status.copied");
         }
     }
