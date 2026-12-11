@@ -57,3 +57,39 @@ test("arrows choose a device and Return sends", async () => {
   await app.keyboard.press("enter");
   expect(calls).toEqual(["navigate 1", "navigate -1", "send"]);
 });
+
+// Copying goes through NSH's Clipboard: Rust's clipboard call panicked when
+// the button reached it through `omasend/native`.
+test("copying the error puts it on the clipboard", async () => {
+  const device = (id: string, alias: string) => ({ id, alias, model: "", host: "" });
+  const app = await open("./App.tsx", {
+    modules: {
+      "omasend/native": {
+        "Omasend.snapshot": {
+          quit: false,
+          identity: device("me", "This computer"),
+          running: true,
+          discovering: false,
+          devices: [],
+          selected: "",
+          composer: [],
+          transfers: [],
+          incoming: null,
+          error: "Cannot reach the device",
+          canSend: false,
+          language: "en",
+          update: "",
+          updateActionable: false,
+          updateBusy: false,
+          diagnosing: false,
+          diagnosisStep: "",
+          diagnosis: "",
+        },
+      },
+    },
+  });
+  await app.waitFor("id:error-notice");
+  await app.press("label:Copy error details");
+  await app.waitFor("Copied");
+  expect(app.clipboard()).toBe("Cannot reach the device");
+});

@@ -523,12 +523,6 @@ impl Omasend {
         session().open_path(path.into(), reveal);
     }
 
-    /// Copies the text received by transfer `id`.
-    pub fn copy_received(id: String) {
-        let _entered = runtime().enter();
-        session().copy_received(&id);
-    }
-
     /// Sets the interface language ("en", "zh-CN", "pt-BR").
     pub fn set_language(code: String) {
         let _entered = runtime().enter();
@@ -587,14 +581,6 @@ impl Omasend {
     pub fn clear_logs() {
         let _entered = runtime().enter();
         omasend::diagnostics::clear();
-    }
-
-    /// Puts `text` on the clipboard.
-    pub fn copy_text(text: String) {
-        let _entered = runtime().enter();
-        // Nothing waits for the clipboard's answer.
-        #[allow(clippy::let_underscore_future)]
-        let _ = set_clipboard_text(text);
     }
 
     /// Opens `url` in the browser.

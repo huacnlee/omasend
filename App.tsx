@@ -12,6 +12,7 @@ import { Emblem } from "./src/Emblem";
 import { Nearby } from "./src/Nearby";
 import { AppMenu, Surfaces, UpdateStatus, applySavedTheme, surfaceOpen } from "./src/Settings";
 import { Omasend, errorText, state, t } from "./src/state";
+import { copyText } from "./src/clipboard";
 
 function ErrorNotice() {
   const raw = () => state().error;
@@ -31,7 +32,7 @@ function ErrorNotice() {
         <Text class="text-[11px] text-muted-foreground">{port() ? t("error.notice_port") : errorText(raw())}</Text>
       </View>
       <View class="flex-row items-center gap-1 self-center">
-        <ToolButton icon="copy" label={t("action.copy_error")} onPress={() => Omasend.copyText(raw())} />
+        <ToolButton icon="copy" label={t("action.copy_error")} onPress={() => copyText(raw())} />
         <ToolButton icon="x" label={t("action.dismiss_error")} onPress={() => Omasend.dismissError()} />
       </View>
     </View>
