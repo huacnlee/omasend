@@ -532,10 +532,6 @@ logs.empty:
   en: "No logs yet"
   zh-CN: "暂无日志"
   pt-BR: "Nenhum log ainda"
-logs.copied:
-  en: "Copied"
-  zh-CN: "已复制"
-  pt-BR: "Copiado"
 
 history.to_lower:
   en: "to %{name}"
@@ -719,6 +715,10 @@ error.notice_title:
   en: "Action failed"
   zh-CN: "操作未完成"
   pt-BR: "A ação falhou"
+error.copy_failed:
+  en: "Cannot copy to the clipboard"
+  zh-CN: "无法复制到剪贴板"
+  pt-BR: "Não foi possível copiar para a área de transferência"
 action.copy_error:
   en: "Copy error details"
   zh-CN: "复制错误详情"
