@@ -2,6 +2,7 @@
   "name": "Omasend",
   "id": "com.huacnlee.omasend",
   "appearance": "system",
+  "icon": { "windows": "assets/omasend.png" },
   "dependencies": {
     "omasend": {
       "path": "ext/omasend"

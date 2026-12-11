@@ -98,6 +98,7 @@ codegen-units = 1
 
 [build-dependencies]
 cc = "1"
+embed-resource = "3"
 
 [target.'cfg(target_os = "ios")'.dependencies]
 nsh-platform-ios = { version = "0.9", default-features = false, features = ["js"], optional = true }
