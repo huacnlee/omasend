@@ -42,7 +42,8 @@ def check(archive, version, run):
                 subprocess.run(["codesign", "--verify", "--deep", "--strict", str(app)], check=True)
             else:
                 executable = root / "omasend"
-                for asset in ("packaging/omasend.desktop", "assets/omasend.png"):
+                for asset in ("packaging/omasend.desktop", "assets/omasend.png",
+                              "assets/icons/papercraft/omasend.svg.tpl"):
                     if not (root / asset).is_file():
                         raise SystemExit(f"Release archive is missing {asset}")
         if not executable.is_file():

@@ -83,7 +83,8 @@ def package(root, binary, output, version, target, variant="desktop"):
             (stage / "omasend").chmod(0o755)
             # Archive paths stay as released; install.sh reads them.
             for source, name in (("assets/omasend.desktop", "packaging/omasend.desktop"),
-                                 ("assets/omasend.png", "assets/omasend.png")):
+                                 ("assets/omasend.png", "assets/omasend.png"),
+                                 ("assets/icons/papercraft/omasend.svg.tpl", "assets/icons/papercraft/omasend.svg.tpl")):
                 destination = stage / name
                 destination.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(root / source, destination)
