@@ -91,5 +91,5 @@ test("copying the error puts it on the clipboard", async () => {
   await app.waitFor("id:error-notice");
   await app.press("label:Copy error details");
   await app.waitFor("Copied");
-  expect(await app.clipboard()).toBe("Cannot reach the device");
+  expect(app.clipboard()).toBe("Cannot reach the device");
 });

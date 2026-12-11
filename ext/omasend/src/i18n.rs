@@ -528,6 +528,7 @@ mod tests {
     const INTERFACE: &[&str] = &[
         include_str!("../../../App.tsx"),
         include_str!("../../../src/Activity.tsx"),
+        include_str!("../../../src/clipboard.ts"),
         include_str!("../../../src/Composer.tsx"),
         include_str!("../../../src/Nearby.tsx"),
         include_str!("../../../src/Settings.tsx"),
