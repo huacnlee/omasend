@@ -13,6 +13,7 @@ import { Nearby } from "./src/Nearby";
 import { AppMenu, Surfaces, UpdateStatus, applySavedTheme, surfaceOpen } from "./src/Settings";
 import { Omasend, errorText, state, t } from "./src/state";
 import { copyText } from "./src/clipboard";
+import { setupTray } from "./src/tray";
 
 function ErrorNotice() {
   const raw = () => state().error;
@@ -78,6 +79,7 @@ function bindKeys() {
 }
 
 function App() {
+  setupTray();
   applySavedTheme();
   effect(announceFinished);
   bindKeys();

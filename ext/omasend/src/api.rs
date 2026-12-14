@@ -189,11 +189,38 @@ pub struct IncomingInfo {
     pub total: f64,
 }
 
+/// Options set by the Linux desktop entry point.
+#[derive(Debug, Clone, PartialEq, JsObject)]
+pub struct TrayStartup {
+    /// Starts with the main window hidden.
+    pub hidden: bool,
+    /// Source of the bundled tray icon.
+    pub icon: String,
+}
+
+fn tray_startup() -> Option<TrayStartup> {
+    #[cfg(all(target_os = "linux", feature = "desktop"))]
+    {
+        use crate::tray::{Mode, mode};
+        match mode() {
+            Mode::Disabled => None,
+            mode => Some(TrayStartup {
+                hidden: mode == Mode::Hidden,
+                icon: include_str!("../../../assets/logo.svg").into(),
+            }),
+        }
+    }
+    #[cfg(not(all(target_os = "linux", feature = "desktop")))]
+    None
+}
+
 /// Everything the interface shows.
 #[derive(Debug, Clone, Default, PartialEq, JsObject)]
 pub struct Snapshot {
     /// Whether the app should quit now (after stopping LocalSend).
     pub quit: bool,
+    /// Linux tray options, when tray mode is enabled.
+    pub tray: Option<TrayStartup>,
     /// This device, once LocalSend runs.
     pub identity: Option<DeviceInfo>,
     /// Whether LocalSend runs.
@@ -341,6 +368,16 @@ pub struct Omasend;
 
 #[module]
 impl Omasend {
+    /// Whether the session still has a usable Linux tray host.
+    pub fn tray_host_available() -> bool {
+        #[cfg(all(target_os = "linux", feature = "desktop"))]
+        {
+            crate::tray::host_available()
+        }
+        #[cfg(not(all(target_os = "linux", feature = "desktop")))]
+        false
+    }
+
     /// Everything the interface shows now. Starts LocalSend on first use.
     pub fn snapshot(cx: CallCx) -> Snapshot {
         drive(cx);
@@ -371,6 +408,7 @@ impl Omasend {
         let state = session.state.borrow();
         Snapshot {
             quit: session.quit.get_untracked(),
+            tray: tray_startup(),
             update,
             update_actionable,
             update_busy,

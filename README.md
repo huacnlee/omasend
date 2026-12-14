@@ -98,6 +98,18 @@ Use `ctrl+v` to paste, `ctrl+o` to add files, and `enter` to send.
 On macOS, `cmd+v` and `cmd+o` also work. Closing the macOS window keeps
 Omasend available from the Dock; choose **Exit** to quit.
 
+## Linux tray mode
+
+Run `omasend --tray` to keep receiving after closing the window, or
+`omasend --hidden` to start the receiver with the window hidden. Either option
+uses your desktop panel's StatusNotifierItem tray on Wayland or X11. Without a
+tray host, Omasend opens its normal window.
+
+Click the tray icon or choose **Show Omasend** from its menu to reopen the
+window. An incoming transfer brings the window back with the usual accept
+and decline controls. Choose **Exit** from the tray or app menu to stop
+receiving and quit.
+
 ## Migration status
 
 The main application runs on Native Shell, with its Rust in an nshm. UI parity work is

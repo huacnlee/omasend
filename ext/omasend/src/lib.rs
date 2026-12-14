@@ -11,6 +11,9 @@ pub mod i18n;
 
 pub mod updates;
 
+#[cfg(all(target_os = "linux", feature = "desktop"))]
+pub mod tray;
+
 // Let the shared UI use the same policy paths as external consumers.
 extern crate self as omasend;
 

@@ -27,6 +27,8 @@ fn main() -> std::process::ExitCode {
         }
     };
     platform::set_ui_sets(omasend::ui_sets());
+    #[cfg(target_os = "linux")]
+    omasend::tray::configure();
     let executable = std::env::current_exe();
     let status = platform::run_app(
         platform::AppSource::Bundle(interface),

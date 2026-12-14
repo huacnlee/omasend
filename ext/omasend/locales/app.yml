@@ -420,6 +420,10 @@ action.exit:
   en: "Exit"
   zh-CN: "退出"
   pt-BR: "Sair"
+action.show_window:
+  en: "Show Omasend"
+  zh-CN: "显示 Omasend"
+  pt-BR: "Mostrar Omasend"
 action.retry:
   en: "Retry"
   zh-CN: "重试"
