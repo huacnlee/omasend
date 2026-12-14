@@ -13,28 +13,35 @@ pub(crate) enum Mode {
 
 static MODE: OnceLock<Mode> = OnceLock::new();
 
-fn requested(args: impl IntoIterator<Item = impl AsRef<OsStr>>) -> Mode {
-    let mut mode = Mode::Disabled;
+fn requested(args: impl IntoIterator<Item = impl AsRef<OsStr>>) -> Result<Mode, &'static str> {
+    let mut tray = false;
+    let mut hidden = false;
     for arg in args {
         match arg.as_ref() {
-            arg if arg == "--hidden" => return Mode::Hidden,
-            arg if arg == "--tray" => mode = Mode::Visible,
+            arg if arg == "--tray" => tray = true,
+            arg if arg == "--hidden" => hidden = true,
             _ => {}
         }
     }
-    mode
+    match (tray, hidden) {
+        (false, false) => Ok(Mode::Disabled),
+        (true, false) => Ok(Mode::Visible),
+        (true, true) => Ok(Mode::Hidden),
+        (false, true) => Err("--hidden requires --tray. Use omasend --tray --hidden."),
+    }
 }
 
 /// Reads the GUI executable's options before it starts the interface.
-pub fn configure() {
+pub fn configure() -> Result<(), &'static str> {
+    let requested = requested(std::env::args_os().skip(1))?;
     MODE.get_or_init(|| {
-        let mode = requested(std::env::args_os().skip(1));
-        if mode != Mode::Disabled && !host_available() {
+        if requested != Mode::Disabled && !host_available() {
             eprintln!("omasend: no system tray host is available; opening normally");
             return Mode::Disabled;
         }
-        mode
+        requested
     });
+    Ok(())
 }
 
 pub(crate) fn mode() -> Mode {
@@ -70,11 +77,15 @@ mod tests {
     use super::{Mode, requested};
 
     #[test]
-    fn tray_start_is_opt_in_and_hidden_takes_precedence() {
-        assert_eq!(requested(["--version"]), Mode::Disabled);
-        assert_eq!(requested(["--tray"]), Mode::Visible);
-        assert_eq!(requested(["--hidden"]), Mode::Hidden);
-        assert_eq!(requested(["--hidden", "--tray"]), Mode::Hidden);
-        assert_eq!(requested(["--tray", "--hidden"]), Mode::Hidden);
+    fn tray_start_requires_explicit_opt_in() {
+        assert_eq!(requested(["--version"]), Ok(Mode::Disabled));
+        assert_eq!(requested(["--tray"]), Ok(Mode::Visible));
+        assert_eq!(requested(["--hidden", "--tray"]), Ok(Mode::Hidden));
+        assert_eq!(requested(["--tray", "--hidden"]), Ok(Mode::Hidden));
+        assert!(
+            requested(["--hidden"])
+                .unwrap_err()
+                .contains("--tray --hidden")
+        );
     }
 }

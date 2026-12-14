@@ -18,6 +18,11 @@ fn main() -> std::process::ExitCode {
         println!("omasend {}", env!("CARGO_PKG_VERSION"));
         return std::process::ExitCode::SUCCESS;
     }
+    #[cfg(target_os = "linux")]
+    if let Err(error) = omasend::tray::configure() {
+        eprintln!("omasend: {error}");
+        return std::process::ExitCode::from(2);
+    }
     omasend::diagnostics::init();
     let interface = match omasend::interface() {
         Ok(interface) => interface,
@@ -27,8 +32,6 @@ fn main() -> std::process::ExitCode {
         }
     };
     platform::set_ui_sets(omasend::ui_sets());
-    #[cfg(target_os = "linux")]
-    omasend::tray::configure();
     let executable = std::env::current_exe();
     let status = platform::run_app(
         platform::AppSource::Bundle(interface),
