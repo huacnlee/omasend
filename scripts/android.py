@@ -59,7 +59,16 @@ def main():
     with zipfile.ZipFile(ROOT / '.nsh/out/Omasend.apk') as runtime:
         abis = supported_abis(runtime)
     # NSH names the generated Android crate after the app's nshms; read it.
-    crate = tomllib.loads((ROOT / '.nsh/rust/android/Cargo.toml').read_text())
+    # NSH 0.10 writes it to .nsh/rust-describe for `nsh package` (.nsh/rust is
+    # for test/run/dev), or to a shared ~/.nsh/builds/<id> workspace when the
+    # app has only installed nshm; take the one `nsh package` just used.
+    builds = Path(os.environ.get('NSH_HOME', str(Path.home() / '.nsh'))) / 'builds'
+    candidates = [ROOT / '.nsh/rust-describe', ROOT / '.nsh/rust', *(p.parent for p in builds.glob('*/.used'))]
+    used = [path for path in candidates if (path / 'android/Cargo.toml').is_file()]
+    if not used:
+        raise SystemExit(f'no generated Android crate in {ROOT / ".nsh"} or {builds}')
+    workspace = max(used, key=lambda path: (path / 'android/Cargo.toml').stat().st_mtime)
+    crate = tomllib.loads((workspace / 'android/Cargo.toml').read_text())
     package, lib = crate['package']['name'], crate['lib']['name']
     for abi, triple in abis.items():
         target = triple.replace('-', '_')
@@ -69,7 +78,7 @@ def main():
             f'CARGO_TARGET_{target.upper()}_LINKER': str(compiler), 'CARGO_TARGET_DIR': str(ROOT / 'target'),
             # bindgen (quickjs-jit-sys) must read the NDK's headers, not the host's.
             f'BINDGEN_EXTRA_CLANG_ARGS_{target}': f'--sysroot={native_tools.parent / "sysroot"} --target={triple}28'})
-        run('cargo', 'rustc', '--locked', '--manifest-path', ROOT / '.nsh/rust/Cargo.toml',
+        run('cargo', 'rustc', '--locked', '--manifest-path', workspace / 'Cargo.toml',
             '-p', package, '--target', triple, '--release', '--',
             '-C', 'link-arg=-Wl,-z,max-page-size=16384', env=build_env)
         library = ROOT / f'target/{triple}/release/lib{lib}.so'
@@ -81,10 +90,13 @@ def main():
             if symbol not in symbols:
                 raise SystemExit(f'{abi}: missing native entry point {symbol}')
         libraries[f'lib/{abi}/libnsh.so'] = library
-    metadata = json.loads(run('cargo', 'metadata', '--format-version', '1', '--manifest-path', ROOT / '.nsh/rust/Cargo.toml',
+    metadata = json.loads(run('cargo', 'metadata', '--format-version', '1', '--manifest-path', workspace / 'Cargo.toml',
         capture_output=True, text=True).stdout)
-    base = next(Path(package['manifest_path']).parent for package in metadata['packages'] if package['name'] == 'nsh-base')
-    java = base.parent / 'nsh-platform-android/java'
+    # NSH 0.10 resolves nsh-platform-android from crates.io (versioned folder), older builds from a git checkout.
+    roots = {package['name']: Path(package['manifest_path']).parent for package in metadata['packages']}
+    java = roots['nsh-platform-android'] / 'java' if 'nsh-platform-android' in roots else roots['nsh-base'].parent / 'nsh-platform-android/java'
+    if not (java / 'com/longbridge/nsh/NshView.java').exists():
+        raise SystemExit(f'NSH Android Java sources not found in {java}')
     work = ROOT / '.nsh/android-services'
     shutil.rmtree(work, ignore_errors=True)
     classes = work / 'classes'

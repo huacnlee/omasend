@@ -3,6 +3,7 @@
 import { Image, Scroll, Text, View, platform, signal, windowSize } from "nsh";
 import { Button, Dialog, ToolButton, Textarea, toast } from "./ui";
 import { Omasend, sizeLabel, state, t, transferErrorText } from "./state";
+import { copyText } from "./clipboard";
 import { preview } from "./preview";
 
 type Transfer = ReturnType<typeof Omasend.snapshot>["transfers"][number];
@@ -119,7 +120,7 @@ export function TransferRecord(props: { item: () => Transfer; onDismiss?: () => 
               variant="ghost"
               onPress={() => expanded.set(!expanded())}
             />
-            <Button label={t("action.copy")} size="small" variant="ghost" onPress={() => Omasend.copyReceived(item().id)} />
+            <Button label={t("action.copy")} size="small" variant="ghost" onPress={() => copyText(item().text)} />
           </View>
         </View>
       ) : null}

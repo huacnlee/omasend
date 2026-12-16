@@ -27,20 +27,6 @@ impl Session {
         });
     }
 
-    pub fn notify(&self, key: &'static str) {
-        self.notice.set(Some(key));
-        self.notice_revision.update(|revision| *revision += 1);
-        let revision = self.notice_revision.get_untracked();
-        let epoch = self.notice_revision;
-        let notice = self.notice;
-        self.task(async move {
-            crate::api::sleep(Duration::from_secs(6)).await;
-            if epoch.get_untracked() == revision {
-                notice.set(None);
-            }
-        });
-    }
-
     pub fn open_url(&self, url: String) {
         let this = self.clone();
         self.task(async move {

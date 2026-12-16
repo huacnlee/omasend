@@ -1,8 +1,8 @@
 #!/bin/sh
-# Build the NSH CLI at the pinned release (v0.9.0) in its own checkout.
+# Build the NSH CLI at the pinned release (v0.10.0) in its own checkout.
 set -eu
 cd "$(dirname "$0")/.."
-revision=24aaed6cad66d4456cbaae5145694dd9c1aafae0
+revision=138a434c038b0d7604eb8eaf82719aeb882629b2
 source_dir="$PWD/.nsh/toolchain/$revision"
 if [ ! -d "$source_dir/.git" ]; then
   git init -q "$source_dir"

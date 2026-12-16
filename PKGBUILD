@@ -1,6 +1,6 @@
 # Maintainer: Jason Lee <huacnlee@gmail.com>
 pkgname=omasend
-pkgver=0.6.0
+pkgver=0.6.1
 pkgrel=1
 pkgdesc='Omarchy-native LocalSend client'
 arch=('x86_64' 'aarch64')
@@ -58,5 +58,7 @@ package() {
     "$pkgdir/usr/share/applications/omasend.desktop"
   install -Dm644 assets/omasend.png \
     "$pkgdir/usr/share/icons/hicolor/1024x1024/apps/omasend.png"
+  install -Dm644 assets/icons/papercraft/omasend.svg.tpl \
+    "$pkgdir/usr/share/omasend/icons/papercraft/omasend.svg.tpl"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
 }

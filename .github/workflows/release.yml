@@ -122,7 +122,7 @@ jobs:
       - name: Setup NSH
         uses: native-shell/setup-nsh@v1
         with:
-          version: v0.9.0
+          version: v0.10.0
 
       - name: Bundle the TSX interface
         # Both binaries embed it through OMASEND_BUNDLE.
@@ -242,7 +242,7 @@ jobs:
       - name: Setup NSH
         uses: native-shell/setup-nsh@v1
         with:
-          version: v0.9.0
+          version: v0.10.0
           components: ${{ matrix.platform }}
       - name: Test Android packaging
         if: matrix.platform == 'android'

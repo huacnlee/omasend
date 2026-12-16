@@ -3,8 +3,9 @@
 import { Scroll, Text, View, signal } from "nsh";
 import { Submenu } from "nsh/base";
 import { ChevronRight } from "nsh-icon-lucide";
-import { Button, Dialog, Icon, ToolButton, Input, Menu, MenuItem, MenuLabel, MenuSeparator, Omarchy, Textarea, toast } from "./ui";
+import { Button, Dialog, Icon, ToolButton, Input, Menu, MenuItem, MenuLabel, MenuSeparator, Omarchy, Textarea } from "./ui";
 import { Omasend, state, t } from "./state";
+import { copyText } from "./clipboard";
 
 type Surface = "logs" | "diagnostics" | "about" | null;
 const surface = signal<Surface>(null);
@@ -16,11 +17,6 @@ export const surfaceOpen = () => surface() !== null;
 function openLogs() {
   logs.set(Omasend.logs());
   surface.set("logs");
-}
-
-function copy(text: string) {
-  Omasend.copyText(text);
-  toast({ title: t("logs.copied"), kind: "success" });
 }
 
 const LINKS: [string, string][] = [
@@ -139,7 +135,7 @@ function Logs() {
         </Scroll>
         <View class="flex-row gap-2 px-3 pb-3">
           <Button label={t("action.refresh")} onPress={() => logs.set(Omasend.logs())} />
-          <Button label={t("action.copy")} disabled={!logs()} onPress={() => copy(logs())} />
+          <Button label={t("action.copy")} disabled={!logs()} onPress={() => copyText(logs())} />
           <Button
             label={t("action.clear")}
             disabled={!logs()}
@@ -173,7 +169,7 @@ function Diagnostics() {
           <Text class="flex-1 text-xs text-muted-foreground">
             {state().diagnosisStep ? t(state().diagnosisStep) : ""}
           </Text>
-          <Button label={t("action.copy")} disabled={state().diagnosing || !state().diagnosis} onPress={() => copy(state().diagnosis)} />
+          <Button label={t("action.copy")} disabled={state().diagnosing || !state().diagnosis} onPress={() => copyText(state().diagnosis)} />
           <Button testID="diagnose" label={runLabel()} variant="primary" disabled={state().diagnosing} onPress={run} />
         </View>
       }

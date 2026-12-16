@@ -34,8 +34,6 @@ pub(crate) struct Session {
     pub update_visible: Signal<bool>,
     pub installer: self::services::Installer,
     pub diagnostics: self::diagnostics::Diagnostics,
-    pub notice: Signal<Option<&'static str>>,
-    pub notice_revision: Signal<u64>,
     pub owner: Owner,
     pub exit_application: Rc<dyn Fn()>,
     /// Set once the session asks the app to quit; the interface quits.
@@ -58,8 +56,6 @@ impl Session {
             }),
             update: signal(omasend::updates::UpdateState::Idle),
             diagnostics: self::diagnostics::Diagnostics::new(),
-            notice: signal(None),
-            notice_revision: signal(0),
             owner: Owner::current(),
             exit_application: Rc::new(|| {}),
             quit: signal(false),
@@ -145,22 +141,6 @@ impl Session {
                 this.fail(error);
             }
         });
-    }
-
-    pub fn copy_received(&self, id: &str) {
-        if let Some(text) = self
-            .state
-            .borrow()
-            .transfers
-            .iter()
-            .find(|t| t.id == id)
-            .and_then(|t| t.received_text.clone())
-        {
-            // Nothing waits for the clipboard's answer.
-            #[allow(clippy::let_underscore_future)]
-            let _ = set_clipboard_text(text);
-            self.notify("status.copied");
-        }
     }
 
     pub fn changed(&self) {
