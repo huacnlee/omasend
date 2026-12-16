@@ -11,6 +11,8 @@ Original generated source remains in the Codex generated_images directory.
 omasend.png: normalized 1024px launcher asset.
 omasend-macos.png: rounded macOS tile with transparent outer margins.
 omasend.icns: macOS development bundle export from omasend-macos.png.
+omasend.ico: Windows icon generated from omasend.png at 16, 20, 24, 32, 40,
+48 and 64 pixels and 256 pixels, the sizes NSH's Windows packaging embeds.
 Linux desktop integration: assets/omasend.desktop, Icon=omasend.
 
 OmaSend.icon: native Icon Composer metadata for macOS 26 and later. Its PNG
