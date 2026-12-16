@@ -59,15 +59,15 @@ def main():
     with zipfile.ZipFile(ROOT / '.nsh/out/Omasend.apk') as runtime:
         abis = supported_abis(runtime)
     # NSH names the generated Android crate after the app's nshms; read it.
-    # NSH 0.10 builds nshm-only apps in a shared ~/.nsh/builds/<id> workspace
-    # instead of .nsh/rust; take the one `nsh package` just used.
-    workspace = ROOT / '.nsh/rust'
-    if not (workspace / 'android/Cargo.toml').is_file():
-        builds = Path(os.environ.get('NSH_HOME', str(Path.home() / '.nsh'))) / 'builds'
-        used = [path.parent for path in builds.glob('*/.used') if (path.parent / 'android/Cargo.toml').is_file()]
-        if not used:
-            raise SystemExit(f'no generated Android crate in {workspace} or {builds}')
-        workspace = max(used, key=lambda path: (path / '.used').stat().st_mtime)
+    # NSH 0.10 writes it to .nsh/rust-describe for `nsh package` (.nsh/rust is
+    # for test/run/dev), or to a shared ~/.nsh/builds/<id> workspace when the
+    # app has only installed nshm; take the one `nsh package` just used.
+    builds = Path(os.environ.get('NSH_HOME', str(Path.home() / '.nsh'))) / 'builds'
+    candidates = [ROOT / '.nsh/rust-describe', ROOT / '.nsh/rust', *(p.parent for p in builds.glob('*/.used'))]
+    used = [path for path in candidates if (path / 'android/Cargo.toml').is_file()]
+    if not used:
+        raise SystemExit(f'no generated Android crate in {ROOT / ".nsh"} or {builds}')
+    workspace = max(used, key=lambda path: (path / 'android/Cargo.toml').stat().st_mtime)
     crate = tomllib.loads((workspace / 'android/Cargo.toml').read_text())
     package, lib = crate['package']['name'], crate['lib']['name']
     for abi, triple in abis.items():
