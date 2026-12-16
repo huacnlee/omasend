@@ -92,8 +92,11 @@ def main():
         libraries[f'lib/{abi}/libnsh.so'] = library
     metadata = json.loads(run('cargo', 'metadata', '--format-version', '1', '--manifest-path', workspace / 'Cargo.toml',
         capture_output=True, text=True).stdout)
-    base = next(Path(package['manifest_path']).parent for package in metadata['packages'] if package['name'] == 'nsh-base')
-    java = base.parent / 'nsh-platform-android/java'
+    # NSH 0.10 resolves nsh-platform-android from crates.io (versioned folder), older builds from a git checkout.
+    roots = {package['name']: Path(package['manifest_path']).parent for package in metadata['packages']}
+    java = roots['nsh-platform-android'] / 'java' if 'nsh-platform-android' in roots else roots['nsh-base'].parent / 'nsh-platform-android/java'
+    if not (java / 'com/longbridge/nsh/NshView.java').exists():
+        raise SystemExit(f'NSH Android Java sources not found in {java}')
     work = ROOT / '.nsh/android-services'
     shutil.rmtree(work, ignore_errors=True)
     classes = work / 'classes'
