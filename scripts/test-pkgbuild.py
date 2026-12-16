@@ -38,7 +38,12 @@ class PkgbuildTests(unittest.TestCase):
             startdir = work / "checkout"
             (startdir / "scripts").mkdir(parents=True)
             (startdir / "assets").mkdir()
-            for asset in ("omasend.desktop", "omasend.png"):
+            (startdir / "assets/icons/papercraft").mkdir(parents=True)
+            for asset in (
+                "omasend.desktop",
+                "omasend.png",
+                "icons/papercraft/omasend.svg.tpl",
+            ):
                 shutil.copy(ROOT / "assets" / asset, startdir / "assets" / asset)
             shutil.copy(ROOT / "LICENSE", startdir / "LICENSE")
             setup = startdir / "scripts/setup-nightly.sh"

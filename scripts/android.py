@@ -59,7 +59,16 @@ def main():
     with zipfile.ZipFile(ROOT / '.nsh/out/Omasend.apk') as runtime:
         abis = supported_abis(runtime)
     # NSH names the generated Android crate after the app's nshms; read it.
-    crate = tomllib.loads((ROOT / '.nsh/rust/android/Cargo.toml').read_text())
+    # NSH 0.10 builds nshm-only apps in a shared ~/.nsh/builds/<id> workspace
+    # instead of .nsh/rust; take the one `nsh package` just used.
+    workspace = ROOT / '.nsh/rust'
+    if not (workspace / 'android/Cargo.toml').is_file():
+        builds = Path(os.environ.get('NSH_HOME', str(Path.home() / '.nsh'))) / 'builds'
+        used = [path.parent for path in builds.glob('*/.used') if (path.parent / 'android/Cargo.toml').is_file()]
+        if not used:
+            raise SystemExit(f'no generated Android crate in {workspace} or {builds}')
+        workspace = max(used, key=lambda path: (path / '.used').stat().st_mtime)
+    crate = tomllib.loads((workspace / 'android/Cargo.toml').read_text())
     package, lib = crate['package']['name'], crate['lib']['name']
     for abi, triple in abis.items():
         target = triple.replace('-', '_')
@@ -69,7 +78,7 @@ def main():
             f'CARGO_TARGET_{target.upper()}_LINKER': str(compiler), 'CARGO_TARGET_DIR': str(ROOT / 'target'),
             # bindgen (quickjs-jit-sys) must read the NDK's headers, not the host's.
             f'BINDGEN_EXTRA_CLANG_ARGS_{target}': f'--sysroot={native_tools.parent / "sysroot"} --target={triple}28'})
-        run('cargo', 'rustc', '--locked', '--manifest-path', ROOT / '.nsh/rust/Cargo.toml',
+        run('cargo', 'rustc', '--locked', '--manifest-path', workspace / 'Cargo.toml',
             '-p', package, '--target', triple, '--release', '--',
             '-C', 'link-arg=-Wl,-z,max-page-size=16384', env=build_env)
         library = ROOT / f'target/{triple}/release/lib{lib}.so'
@@ -81,7 +90,7 @@ def main():
             if symbol not in symbols:
                 raise SystemExit(f'{abi}: missing native entry point {symbol}')
         libraries[f'lib/{abi}/libnsh.so'] = library
-    metadata = json.loads(run('cargo', 'metadata', '--format-version', '1', '--manifest-path', ROOT / '.nsh/rust/Cargo.toml',
+    metadata = json.loads(run('cargo', 'metadata', '--format-version', '1', '--manifest-path', workspace / 'Cargo.toml',
         capture_output=True, text=True).stdout)
     base = next(Path(package['manifest_path']).parent for package in metadata['packages'] if package['name'] == 'nsh-base')
     java = base.parent / 'nsh-platform-android/java'
