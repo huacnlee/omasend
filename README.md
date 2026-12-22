@@ -109,10 +109,15 @@ Some features described above remain to be restored in the new interface.
 Built with [Native Shell](https://github.com/longbridge/nsh) 0.10 and the
 [LocalSend Rust core](https://github.com/localsend/localsend).
 
-The app follows NSH's [`ext/` layout](https://nsh.dev/docs/nshm#an-apps-own-rust-ext):
+The folders follow [Nex](https://github.com/huacnlee/nex), as in the other NSH apps, and
+NSH's [`ext/` layout](https://nsh.dev/docs/nshm#an-apps-own-rust-ext):
 
 ```text
-App.tsx, src/        the interface, in TSX (desktop, mobile and terminal alike)
+App.tsx              the app root, in TSX (desktop, mobile and terminal alike)
+src/ui/              the design system: controls, icons, the emblem
+src/workspace/       nearby devices, the Outbox composer, activity
+src/settings/        the menu, preferences and updates
+src/state/           the Rust session's state in TSX, clipboard, preview
 ext/omasend/         the app's Rust, an nshm: LocalSend client and state exported to
                      TSX as `omasend/native`, and the standalone desktop (omasend)
                      and terminal (omasend-tui) binaries, which embed the TSX bundle

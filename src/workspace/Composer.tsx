@@ -1,12 +1,12 @@
 // The Outbox: what to send to the selected device, the drop area, the actions
 // under it and the transfers in progress, as Omasend has always drawn them.
 import { Image, Scroll, Text, View, platform, signal } from "nsh";
-import { Button, Dialog, TERMINAL, Textarea } from "./ui";
+import { Button, Dialog, TERMINAL, Textarea } from "../ui";
 import { Active, TransferRecord, historyOpen } from "./Activity";
-import { surfaceOpen } from "./Settings";
-import { Omasend, sizeLabel, state, t, transferErrorText } from "./state";
-import { Emblem } from "./Emblem";
-import { preview } from "./preview";
+import { surfaceOpen } from "../settings/Settings";
+import { Omasend, sizeLabel, state, t, transferErrorText } from "../state";
+import { Emblem } from "../ui/emblem";
+import { preview } from "../state/preview";
 
 // iOS and Android pick from the photo library; their file pickers take no folders.
 const MOBILE = platform.os === "ios" || platform.os === "android";

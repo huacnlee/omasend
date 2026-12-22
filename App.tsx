@@ -5,14 +5,14 @@
 import { Text, View, cleanup, effect, keymap, mount } from "nsh";
 import { CircleAlert } from "nsh-icon-lucide";
 import { Icon, TERMINAL, ToolButton, TitleBar, Toaster } from "./src/ui";
-import { History, Incoming, announceFinished, historyOpen } from "./src/Activity";
-import { Composer, Preview } from "./src/Composer";
-import { preview } from "./src/preview";
-import { Emblem } from "./src/Emblem";
-import { Nearby } from "./src/Nearby";
-import { AppMenu, Surfaces, UpdateStatus, applySavedTheme, surfaceOpen } from "./src/Settings";
+import { History, Incoming, announceFinished, historyOpen } from "./src/workspace/Activity";
+import { Composer, Preview } from "./src/workspace/Composer";
+import { preview } from "./src/state/preview";
+import { Emblem } from "./src/ui/emblem";
+import { Nearby } from "./src/workspace/Nearby";
+import { AppMenu, Surfaces, UpdateStatus, applySavedTheme, surfaceOpen } from "./src/settings/Settings";
 import { Omasend, errorText, state, t } from "./src/state";
-import { copyText } from "./src/clipboard";
+import { copyText } from "./src/state/clipboard";
 
 function ErrorNotice() {
   const raw = () => state().error;

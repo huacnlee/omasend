@@ -1,7 +1,7 @@
 // What the preview dialog shows: an item to send (an image, or a text in
 // full) or a received image.
 import { signal } from "nsh";
-import type { state } from "./state";
+import type { state } from ".";
 
 type Item = ReturnType<typeof state>["composer"][number];
 

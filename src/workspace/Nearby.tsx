@@ -2,8 +2,8 @@
 // window, one row until expanded, as Omasend has always drawn it.
 import { Text, View, signal } from "nsh";
 import { Check } from "nsh-icon-lucide";
-import { Button, Icon } from "./ui";
-import { Omasend, state, t } from "./state";
+import { Button, Icon } from "../ui";
+import { Omasend, state, t } from "../state";
 
 const CARD = 240;
 const GAP = 8;
