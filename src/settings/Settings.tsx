@@ -3,9 +3,9 @@
 import { Scroll, Text, View, signal } from "nsh";
 import { Submenu } from "nsh/base";
 import { ChevronRight } from "nsh-icon-lucide";
-import { Button, Dialog, Icon, ToolButton, Input, Menu, MenuItem, MenuLabel, MenuSeparator, Omarchy, Textarea } from "./ui";
-import { Omasend, state, t } from "./state";
-import { copyText } from "./clipboard";
+import { Button, Dialog, Icon, ToolButton, Input, Menu, MenuItem, MenuLabel, MenuSeparator, Omarchy, Textarea } from "../ui";
+import { Omasend, state, t } from "../state";
+import { copyText } from "../state/clipboard";
 
 type Surface = "logs" | "diagnostics" | "about" | null;
 const surface = signal<Surface>(null);

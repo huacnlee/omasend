@@ -1,10 +1,10 @@
 // Receiving and the transfers: the request to accept, the live transfers and
 // the history sheet. Finished transfers also raise a toast.
 import { Image, Scroll, Text, View, platform, signal, windowSize } from "nsh";
-import { Button, Dialog, ToolButton, Textarea, toast } from "./ui";
-import { Omasend, sizeLabel, state, t, transferErrorText } from "./state";
-import { copyText } from "./clipboard";
-import { preview } from "./preview";
+import { Button, Dialog, ToolButton, Textarea, toast } from "../ui";
+import { Omasend, sizeLabel, state, t, transferErrorText } from "../state";
+import { copyText } from "../state/clipboard";
+import { preview } from "../state/preview";
 
 type Transfer = ReturnType<typeof Omasend.snapshot>["transfers"][number];
 

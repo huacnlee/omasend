@@ -2,8 +2,8 @@
 // platform. Rust's `set_clipboard_text` needs the core and panics when called
 // from an `omasend/native` function, which runs outside it.
 import { Clipboard } from "nsh";
-import { toast } from "./ui";
-import { t } from "./state";
+import { toast } from "../ui";
+import { t } from ".";
 
 /** Puts `text` on the clipboard and says whether it worked. */
 export async function copyText(text: string) {
