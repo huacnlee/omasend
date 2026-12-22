@@ -527,11 +527,11 @@ mod tests {
     /// The interface sources, so a lookup can only reach a key that exists.
     const INTERFACE: &[&str] = &[
         include_str!("../../../App.tsx"),
-        include_str!("../../../src/Activity.tsx"),
-        include_str!("../../../src/clipboard.ts"),
-        include_str!("../../../src/Composer.tsx"),
-        include_str!("../../../src/Nearby.tsx"),
-        include_str!("../../../src/Settings.tsx"),
+        include_str!("../../../src/workspace/Activity.tsx"),
+        include_str!("../../../src/state/clipboard.ts"),
+        include_str!("../../../src/workspace/Composer.tsx"),
+        include_str!("../../../src/workspace/Nearby.tsx"),
+        include_str!("../../../src/settings/Settings.tsx"),
         include_str!("../../../src/ui/index.tsx"),
         RUST_INTERFACE[0],
         RUST_INTERFACE[1],
