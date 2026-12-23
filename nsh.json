@@ -6,7 +6,7 @@
     "omasend": {
       "path": "ext/omasend"
     },
-    "nsh-omarchy": "^0.5.0",
+    "nsh-omarchy": "^0.6.0",
     "nsh-icon": "^0.2.4",
     "nsh-icon-lucide": "^0.2.4"
   }

@@ -54,7 +54,7 @@ jobs:
         if: runner.os == 'Linux'
         uses: native-shell/setup-nsh@v1
         with:
-          version: v0.10.0
+          version: v0.11.0
       - name: Bundle the TSX interface
         # The binaries embed the bundle (`OMASEND_BUNDLE`); only the TUI
         # smoke test below runs one.

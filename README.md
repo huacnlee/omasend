@@ -106,7 +106,7 @@ Some features described above remain to be restored in the new interface.
 
 ## Development and build
 
-Built with [Native Shell](https://github.com/longbridge/nsh) 0.10 and the
+Built with [Native Shell](https://github.com/longbridge/nsh) 0.11 and the
 [LocalSend Rust core](https://github.com/localsend/localsend).
 
 The folders follow [Nex](https://github.com/huacnlee/nex), as in the other NSH apps, and
@@ -125,7 +125,7 @@ nsh.json             "dependencies": { "omasend": { "path": "ext/omasend" } }
 ```
 
 With a recent stable Rust toolchain and your platform’s development libraries,
-build the pinned NSH CLI (0.10.0) once, then start the native development host,
+build the pinned NSH CLI (0.11.0) once, then start the native development host,
 which rebuilds on Rust source changes:
 
 ```sh
