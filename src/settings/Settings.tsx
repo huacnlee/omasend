@@ -183,6 +183,7 @@ function Diagnostics() {
             placeholder={t("diagnostics.peer_placeholder")}
             invalid={invalidPeer()}
             accessibilityLabel={t("diagnostics.peer_label")}
+            autoCorrect={false}
             onChange={(event) => {
               peer.set(event.value);
               invalidPeer.set(false);

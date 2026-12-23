@@ -44,7 +44,7 @@ def main():
     version_code = str(major * 1_000_000 + minor * 10_000 + patch * 100)
     sdk = Path(os.environ.get('ANDROID_HOME', str(Path.home() / 'Library/Android/sdk')))
     tools = max((sdk / 'build-tools').iterdir(), key=lambda path: tuple(map(int, path.name.split('.'))))
-    android_jar = sdk / 'platforms/android-35/android.jar'
+    android_jar = sdk / 'platforms/android-36/android.jar'
     # NSH builds the Rust app and Android runtime.
     # NSH packages only phones' ABIs unless told; keep the emulator's x86_64.
     run('nsh', 'package', '--target', 'android', '--app-version', version,
@@ -59,7 +59,7 @@ def main():
     with zipfile.ZipFile(ROOT / '.nsh/out/Omasend.apk') as runtime:
         abis = supported_abis(runtime)
     # NSH names the generated Android crate after the app's nshms; read it.
-    # NSH 0.10 writes it to .nsh/rust-describe for `nsh package` (.nsh/rust is
+    # NSH writes it to .nsh/rust-describe for `nsh package` (.nsh/rust is
     # for test/run/dev), or to a shared ~/.nsh/builds/<id> workspace when the
     # app has only installed nshm; take the one `nsh package` just used.
     builds = Path(os.environ.get('NSH_HOME', str(Path.home() / '.nsh'))) / 'builds'
@@ -92,7 +92,7 @@ def main():
         libraries[f'lib/{abi}/libnsh.so'] = library
     metadata = json.loads(run('cargo', 'metadata', '--format-version', '1', '--manifest-path', workspace / 'Cargo.toml',
         capture_output=True, text=True).stdout)
-    # NSH 0.10 resolves nsh-platform-android from crates.io (versioned folder), older builds from a git checkout.
+    # NSH resolves nsh-platform-android from crates.io (versioned folder), older builds from a git checkout.
     roots = {package['name']: Path(package['manifest_path']).parent for package in metadata['packages']}
     java = roots['nsh-platform-android'] / 'java' if 'nsh-platform-android' in roots else roots['nsh-base'].parent / 'nsh-platform-android/java'
     if not (java / 'com/longbridge/nsh/NshView.java').exists():

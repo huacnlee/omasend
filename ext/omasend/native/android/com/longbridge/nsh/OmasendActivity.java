@@ -29,7 +29,7 @@ public final class OmasendActivity extends Activity {
         view.useStandaloneLimits();
         setContentView(view);
         // The UI is TSX: run the bundled app (or a newer signed package it downloaded).
-        view.loadAssetBundle("nsh", true);
+        view.loadAssetBundle("nsh");
     }
     public static void request(long id, int kind, String value) {
         OmasendActivity activity = current;
