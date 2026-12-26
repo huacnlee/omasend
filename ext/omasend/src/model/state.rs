@@ -69,7 +69,7 @@ impl TransferRate {
     fn finish(&mut self, bytes: u64, now: Instant) {
         self.average = self.started.and_then(|started| {
             let elapsed = now.saturating_duration_since(started).as_secs_f64();
-            (elapsed > 0.).then(|| (bytes as f64 / elapsed) as u64)
+            (elapsed > 0.).then_some((bytes as f64 / elapsed) as u64)
         });
     }
 

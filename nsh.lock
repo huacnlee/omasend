@@ -33,7 +33,7 @@
     },
     {
       "name": "omasend",
-      "version": "0.6.1",
+      "version": "0.6.2",
       "path": "ext/omasend",
       "module": "omasend/native"
     }

@@ -125,7 +125,7 @@ nsh.json             "dependencies": { "omasend": { "path": "ext/omasend" } }
 ```
 
 With a recent stable Rust toolchain and your platform’s development libraries,
-build the pinned NSH CLI (0.11.0) once, then start the native development host,
+build the pinned NSH CLI (0.11.1) once, then start the native development host,
 which rebuilds on Rust source changes:
 
 ```sh
