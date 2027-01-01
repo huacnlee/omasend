@@ -50,17 +50,12 @@ jobs:
         run: cargo clippy --manifest-path ext/omasend/Cargo.toml --locked --no-default-features --features tui --bin omasend-tui -- -D warnings
       - name: Test TUI update policy
         run: cargo test --manifest-path ext/omasend/Cargo.toml --locked --no-default-features --features tui --lib updates::install
-      - name: Setup NSH
-        if: runner.os == 'Linux'
-        uses: native-shell/setup-nsh@v1
-        with:
-          version: v0.12.0
-      - name: Bundle the TSX interface
-        # The binaries embed the bundle (`OMASEND_BUNDLE`); only the TUI
-        # smoke test below runs one.
+      - name: Compile the TSX interface with nshs
+        # The binaries embed it (`OMASEND_BUNDLE`); only the TUI smoke test
+        # below runs one.
         if: runner.os == 'Linux'
         run: |
-          nsh build --release -o .nsh/interface
+          python3 scripts/build-interface.py -o .nsh/interface
           echo "OMASEND_BUNDLE=$PWD/.nsh/interface" >> "$GITHUB_ENV"
       - name: Build standalone TUI
         run: cargo build --manifest-path ext/omasend/Cargo.toml --locked --no-default-features --features tui --bin omasend-tui

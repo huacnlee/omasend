@@ -1,8 +1,10 @@
 #!/bin/sh
-# Build the NSH CLI at the pinned release (v0.12.0) in its own checkout.
+# Build the NSH CLI in its own checkout, at the nightly commit ext/omasend/Cargo.toml
+# takes NSH's crates from.
 set -eu
 cd "$(dirname "$0")/.."
-revision=7b4d3a743925613d6b709ed111032741c7f49383
+revision=$(sed -n 's/^nsh-core = .*rev = "\([0-9a-f]*\)".*/\1/p' ext/omasend/Cargo.toml)
+test -n "$revision"
 source_dir="$PWD/.nsh/toolchain/$revision"
 if [ ! -d "$source_dir/.git" ]; then
   git init -q "$source_dir"

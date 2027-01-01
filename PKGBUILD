@@ -17,7 +17,7 @@ depends=(
   'openssl'
   'xdg-desktop-portal'
 )
-makedepends=('cargo' 'clang' 'git' 'pkgconf')
+makedepends=('cargo' 'clang' 'git' 'pkgconf' 'python')
 optdepends=('wl-clipboard: paste clipboard content on Wayland')
 options=('!debug')
 
@@ -28,14 +28,12 @@ source=()
 build() {
   export CARGO_TARGET_DIR="$srcdir/target"
   cd "$startdir"
-  # The executable has no interface of its own: bundle the TSX interface with
-  # the pinned NSH CLI and embed it through OMASEND_BUNDLE.
-  # makepkg's RUSTFLAGS together with its C flags make quickjs-jit fail to
-  # find its renamed macro crate (E0463); build all Rust without them.
+  # Build Rust without makepkg's RUSTFLAGS, as the releases are.
   unset RUSTFLAGS
-  scripts/setup-nightly.sh
-  .nsh/bin/nsh build --release -o "$srcdir/interface"
-  test -f "$srcdir/interface/bundle.js"
+  # The executable has no interface of its own: compile the TSX interface
+  # with nshs and embed it through OMASEND_BUNDLE.
+  scripts/build-interface.py -o "$srcdir/interface"
+  test -f "$srcdir/interface/interface.nshc"
   export OMASEND_BUNDLE="$srcdir/interface"
   cargo build --manifest-path ext/omasend/Cargo.toml --release --locked --bin omasend
 }

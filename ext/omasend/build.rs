@@ -1,15 +1,15 @@
 fn main() {
-    // The TSX interface: `nsh build --release` writes `bundle.js` into the
-    // directory OMASEND_BUNDLE names; the binaries embed it. Without it they
+    // The TSX interface: `scripts/build-interface.py` writes `interface.nshc`
+    // into the directory OMASEND_BUNDLE names; the binaries embed it. Without it they
     // read the file OMASEND_BUNDLE names at run time (development, tests).
     println!("cargo:rustc-check-cfg=cfg(omasend_bundle)");
     println!("cargo:rerun-if-env-changed=OMASEND_BUNDLE");
     if let Some(dir) = std::env::var_os("OMASEND_BUNDLE") {
-        let file = std::path::Path::new(&dir).join("bundle.js");
+        let file = std::path::Path::new(&dir).join("interface.nshc");
         if file.is_file() {
             println!("cargo:rerun-if-changed={}", file.display());
             println!("cargo:rustc-cfg=omasend_bundle");
-            println!("cargo:rustc-env=OMASEND_BUNDLE_JS={}", file.display());
+            println!("cargo:rustc-env=OMASEND_INTERFACE={}", file.display());
         }
     }
     // The Windows icon: `1 ICON` is the resource id NSH's Windows window

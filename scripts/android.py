@@ -32,6 +32,16 @@ def include_runtime_entry(name):
     return name.startswith('assets/') or (name.startswith('lib/') and name.split('/')[1] in ANDROID_TARGETS)
 
 
+def check_library(abi, library, native_tools):
+    headers = run(native_tools / 'llvm-readelf', '-l', library, capture_output=True, text=True).stdout
+    if any(int(line.split()[-1], 16) < 16384 for line in headers.splitlines() if line.strip().startswith('LOAD ')):
+        raise SystemExit(f'{abi}: native library is not aligned for 16 KB pages')
+    symbols = run(native_tools / 'llvm-nm', '-D', '--defined-only', library, capture_output=True, text=True).stdout
+    for symbol in ('Java_com_longbridge_nsh_OmasendActivity_initialize', 'Java_com_longbridge_nsh_OmasendActivity_complete'):
+        if symbol not in symbols:
+            raise SystemExit(f'{abi}: missing native entry point {symbol}')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--keystore', required=True, type=Path)
@@ -47,19 +57,22 @@ def main():
     android_jar = sdk / 'platforms/android-36/android.jar'
     # NSH builds the Rust app and Android runtime.
     # NSH packages only phones' ABIs unless told; keep the emulator's x86_64.
-    run('nsh', 'package', '--target', 'android', '--app-version', version,
+    run('nsh', 'package', '--nshs', '--target', 'android', '--app-version', version,
         '--build', version_code, '--icon', 'assets/omasend.png',
         '--abi', ','.join(ANDROID_TARGETS),
         '--keystore', args.keystore, '--key-alias', args.alias)
-    # Relink only the runner with 16 KB ELF segments for newer Android devices.
+    # NSH links its libraries for 16 KB pages; make sure of it, and that the
+    # app's native entry points are in them.
     ndk = Path(os.environ['ANDROID_NDK_HOME'])
     host = 'darwin-x86_64' if platform.system() == 'Darwin' else 'linux-x86_64'
     native_tools = ndk / 'toolchains/llvm/prebuilt' / host / 'bin'
-    libraries = {}
+    work = ROOT / '.nsh/android-services'
+    shutil.rmtree(work, ignore_errors=True)
     with zipfile.ZipFile(ROOT / '.nsh/out/Omasend.apk') as runtime:
-        abis = supported_abis(runtime)
-    # NSH names the generated Android crate after the app's nshms; read it.
-    # NSH writes it to .nsh/rust-describe for `nsh package` (.nsh/rust is
+        for abi in supported_abis(runtime):
+            check_library(abi, runtime.extract(f'lib/{abi}/libnsh.so', work), native_tools)
+    # The Java sources are those of the NSH the libraries were built from,
+    # which the workspace NSH generated names. NSH writes it to .nsh/rust-describe for `nsh package` (.nsh/rust is
     # for test/run/dev), or to a shared ~/.nsh/builds/<id> workspace when the
     # app has only installed nshm; take the one `nsh package` just used.
     builds = Path(os.environ.get('NSH_HOME', str(Path.home() / '.nsh'))) / 'builds'
@@ -68,28 +81,6 @@ def main():
     if not used:
         raise SystemExit(f'no generated Android crate in {ROOT / ".nsh"} or {builds}')
     workspace = max(used, key=lambda path: (path / 'android/Cargo.toml').stat().st_mtime)
-    crate = tomllib.loads((workspace / 'android/Cargo.toml').read_text())
-    package, lib = crate['package']['name'], crate['lib']['name']
-    for abi, triple in abis.items():
-        target = triple.replace('-', '_')
-        compiler = native_tools / f'{triple}28-clang'
-        build_env = os.environ.copy()
-        build_env.update({f'CC_{target}': str(compiler), f'AR_{target}': str(native_tools / 'llvm-ar'),
-            f'CARGO_TARGET_{target.upper()}_LINKER': str(compiler), 'CARGO_TARGET_DIR': str(ROOT / 'target'),
-            # bindgen (quickjs-jit-sys) must read the NDK's headers, not the host's.
-            f'BINDGEN_EXTRA_CLANG_ARGS_{target}': f'--sysroot={native_tools.parent / "sysroot"} --target={triple}28'})
-        run('cargo', 'rustc', '--locked', '--manifest-path', workspace / 'Cargo.toml',
-            '-p', package, '--target', triple, '--release', '--',
-            '-C', 'link-arg=-Wl,-z,max-page-size=16384', env=build_env)
-        library = ROOT / f'target/{triple}/release/lib{lib}.so'
-        headers = run(native_tools / 'llvm-readelf', '-l', library, capture_output=True, text=True).stdout
-        if any(int(line.split()[-1], 16) < 16384 for line in headers.splitlines() if line.strip().startswith('LOAD ')):
-            raise SystemExit(f'{abi}: native library is not aligned for 16 KB pages')
-        symbols = run(native_tools / 'llvm-nm', '-D', '--defined-only', library, capture_output=True, text=True).stdout
-        for symbol in ('Java_com_longbridge_nsh_OmasendActivity_initialize', 'Java_com_longbridge_nsh_OmasendActivity_complete'):
-            if symbol not in symbols:
-                raise SystemExit(f'{abi}: missing native entry point {symbol}')
-        libraries[f'lib/{abi}/libnsh.so'] = library
     metadata = json.loads(run('cargo', 'metadata', '--format-version', '1', '--manifest-path', workspace / 'Cargo.toml',
         capture_output=True, text=True).stdout)
     # NSH resolves nsh-platform-android from crates.io (versioned folder), older builds from a git checkout.
@@ -97,8 +88,6 @@ def main():
     java = roots['nsh-platform-android'] / 'java' if 'nsh-platform-android' in roots else roots['nsh-base'].parent / 'nsh-platform-android/java'
     if not (java / 'com/longbridge/nsh/NshView.java').exists():
         raise SystemExit(f'NSH Android Java sources not found in {java}')
-    work = ROOT / '.nsh/android-services'
-    shutil.rmtree(work, ignore_errors=True)
     classes = work / 'classes'
     classes.mkdir(parents=True)
     sources = sorted(java.rglob('*.java')) + sorted((ROOT / 'ext/omasend/native/android').rglob('*.java'))
@@ -141,7 +130,7 @@ def main():
         with zipfile.ZipFile(ROOT / '.nsh/out/Omasend.apk') as runtime:
             for entry in runtime.infolist():
                 if include_runtime_entry(entry.filename):
-                    output.writestr(entry.filename, libraries[entry.filename].read_bytes() if entry.filename in libraries else runtime.read(entry), compress_type=zipfile.ZIP_STORED if entry.filename.endswith('.so') else zipfile.ZIP_DEFLATED)
+                    output.writestr(entry.filename, runtime.read(entry), compress_type=zipfile.ZIP_STORED if entry.filename.endswith('.so') else zipfile.ZIP_DEFLATED)
     dist = ROOT / 'dist'
     dist.mkdir(exist_ok=True)
     apk = dist / f'omasend-{version}-android.apk'

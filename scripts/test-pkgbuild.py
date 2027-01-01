@@ -33,8 +33,8 @@ class PkgbuildTests(unittest.TestCase):
             )
             cargo.chmod(0o755)
 
-            # A checkout whose pinned NSH CLI is a stub writing the bundle, so
-            # no toolchain is fetched or compiled.
+            # A checkout whose interface compiler is a stub, so nothing is
+            # compiled.
             startdir = work / "checkout"
             (startdir / "scripts").mkdir(parents=True)
             (startdir / "assets").mkdir()
@@ -46,15 +46,11 @@ class PkgbuildTests(unittest.TestCase):
             ):
                 shutil.copy(ROOT / "assets" / asset, startdir / "assets" / asset)
             shutil.copy(ROOT / "LICENSE", startdir / "LICENSE")
-            setup = startdir / "scripts/setup-nightly.sh"
-            setup.write_text(
-                "#!/bin/sh\n"
-                "set -eu\n"
-                "mkdir -p .nsh/bin\n"
-                "printf '#!/bin/sh\\nset -eu\\nmkdir -p \"$4\"\\necho bundle > \"$4/bundle.js\"\\n' > .nsh/bin/nsh\n"
-                "chmod 755 .nsh/bin/nsh\n"
+            compiler = startdir / "scripts/build-interface.py"
+            compiler.write_text(
+                "#!/bin/sh\nset -eu\nmkdir -p \"$2\"\necho interface > \"$2/interface.nshc\"\n"
             )
-            setup.chmod(0o755)
+            compiler.chmod(0o755)
 
             pkgdir = work / "pkg"
             srcdir = work / "src"
@@ -85,7 +81,7 @@ class PkgbuildTests(unittest.TestCase):
                 cargo_log.read_text().strip(),
                 f"{srcdir}/interface build --manifest-path ext/omasend/Cargo.toml --release --locked --bin omasend",
             )
-            self.assertTrue((srcdir / "interface/bundle.js").is_file())
+            self.assertTrue((srcdir / "interface/interface.nshc").is_file())
             self.assertTrue(os.access(pkgdir / "usr/bin/omasend", os.X_OK))
             self.assertTrue((pkgdir / "usr/share/applications/omasend.desktop").is_file())
             self.assertTrue(

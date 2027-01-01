@@ -119,17 +119,11 @@ jobs:
       - name: Require native NSH backends
         run: python scripts/check-native-runtime.py
 
-      - name: Setup NSH
-        uses: native-shell/setup-nsh@v1
-        with:
-          version: v0.12.0
-
-      - name: Bundle the TSX interface
+      - name: Compile the TSX interface with nshs
         # Both binaries embed it through OMASEND_BUNDLE.
-        shell: bash
         run: |
-          nsh build --release -o .nsh/interface
-          echo "OMASEND_BUNDLE=$PWD/.nsh/interface" >> "$GITHUB_ENV"
+          python scripts/build-interface.py -o .nsh/interface
+          echo "OMASEND_BUNDLE=$(python -c 'import os; print(os.path.abspath(".nsh/interface"))')" >> "$GITHUB_ENV"
 
       - name: Build release
         run: cargo build --manifest-path ext/omasend/Cargo.toml --locked --release --bin omasend --target ${{ matrix.target }}
@@ -242,7 +236,7 @@ jobs:
       - name: Setup NSH
         uses: native-shell/setup-nsh@v1
         with:
-          version: v0.12.0
+          version: nightly
           components: ${{ matrix.platform }}
       - name: Test Android packaging
         if: matrix.platform == 'android'
