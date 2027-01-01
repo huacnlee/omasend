@@ -3,8 +3,9 @@
 
 The binaries embed the file when OMASEND_BUNDLE names the directory at compile
 time. No NSH CLI is needed: the compiler is a program of ext/omasend, so it and
-the binaries have the same NSH and nshs. It runs on this machine; what it writes
-runs on every target.
+the binaries have the same NSH and nshs. What it writes runs on every target, but
+has native code only for the one the compiler was built for (--target, which this
+machine must be able to run); on others nshs makes that code as the app runs.
 """
 import argparse
 import json
@@ -42,7 +43,9 @@ def install_modules(home, sources):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("-o", "--output", required=True, type=Path, metavar="DIRECTORY")
-    output = parser.parse_args().output.resolve()
+    parser.add_argument("--target", help="Rust target to build the compiler for (default: this machine's)")
+    args = parser.parse_args()
+    output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=True)
     app = json.loads((ROOT / "nsh.json").read_text(encoding="utf-8"))
     sources = crates()
@@ -55,7 +58,8 @@ def main():
         environment.pop("OMASEND_BUNDLE", None)
         subprocess.run(
             ["cargo", "run", "--locked", "--manifest-path", str(MANIFEST), "--no-default-features",
-             "--features", "compile-interface", "--bin", "omasend-compile-interface", "--",
+             "--features", "compile-interface", "--bin", "omasend-compile-interface",
+             *(["--target", args.target] if args.target else []), "--",
              str(ROOT / "App.tsx"), str(output / "interface.nshc"), json.dumps(info)],
             cwd=ROOT, env=environment, check=True)
     print(output / "interface.nshc")
