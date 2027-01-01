@@ -91,9 +91,10 @@ area. NSH's native backends retain system window controls and handle dragging an
 platform double-click behavior. Reactive left/right insets keep application
 content clear of those controls, including fullscreen changes. Buttons explicitly
 opt out of dragging. The Rust desktop API is contributed upstream in [NSH PR #92](https://github.com/longbridge/nsh/pull/92).
-PR #92 has merged. Omasend depends on upstream git source;
-`Cargo.lock` records the resolved commit. It must not vendor or locally patch NSH.
-No JavaScript runtime is enabled.
+PR #92 has merged. Omasend takes every NSH crate from one commit of NSH's own
+repository (`[patch.crates-io]` in `ext/omasend/Cargo.toml`), since nshs is not in
+a published release yet. It must not vendor or locally patch NSH.
+No JavaScript engine is enabled: nshs runs the interface.
 
 ## NSH upstream API update
 

@@ -32,7 +32,7 @@ build() {
   unset RUSTFLAGS
   # The executable has no interface of its own: compile the TSX interface
   # with nshs and embed it through OMASEND_BUNDLE.
-  scripts/build-interface.py -o "$srcdir/interface"
+  scripts/build-interface.py -o "$srcdir/interface" --release
   test -f "$srcdir/interface/interface.nshc"
   export OMASEND_BUNDLE="$srcdir/interface"
   cargo build --manifest-path ext/omasend/Cargo.toml --release --locked --bin omasend

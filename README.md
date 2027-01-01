@@ -140,7 +140,7 @@ The standalone binaries embed the interface `scripts/build-interface.py` compile
 compile it first and name its directory in `OMASEND_BUNDLE`:
 
 ```sh
-scripts/build-interface.py -o .nsh/interface
+scripts/build-interface.py -o .nsh/interface --release
 OMASEND_BUNDLE="$PWD/.nsh/interface" cargo build --manifest-path ext/omasend/Cargo.toml --release --bin omasend
 ```
 

@@ -127,18 +127,18 @@ rustix = { version = "1", features = ["fs"] }
 # those of nsh-omarchy and nsh-icon too, comes from one commit of it.
 # `scripts/setup-nightly.sh` builds the CLI from it. To move: change every `rev`.
 [patch.crates-io]
-nsh-base = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-core = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-engine = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-i18n = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-intl = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-macros = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-nshs = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-package = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-platform-apple = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-platform-ios = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-platform-linux = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-platform-macos = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-platform-tui = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-platform-windows = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
-nsh-updater = { git = "https://github.com/longbridge/nsh.git", rev = "1e84db893b0f51623e80b121478f99e642603869" }
+nsh-base = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-core = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-engine = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-i18n = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-intl = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-macros = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-nshs = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-package = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-platform-apple = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-platform-ios = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-platform-linux = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-platform-macos = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-platform-tui = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-platform-windows = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
+nsh-updater = { git = "https://github.com/longbridge/nsh.git", rev = "4547d2d2a9ea545d5b0e93a5d7e52740115c843a" }
