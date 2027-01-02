@@ -1,6 +1,6 @@
 // The app's state lives in Rust (ext/omasend's `Omasend` module); this keeps
 // one signal with its latest snapshot, refreshed on every change.
-import { signal } from "nsh";
+import { signal, type Signal } from "nsh";
 import { Application } from "nsh/desktop";
 import { Omasend } from "omasend/native";
 
@@ -9,7 +9,7 @@ export { Omasend };
 // Rust's state is only reachable while components run, so the signal starts
 // on first read (from App), not when this file loads.
 type Snapshot = ReturnType<typeof Omasend.snapshot>;
-let snapshot: { (): Snapshot; set(value: Snapshot): void } | undefined;
+let snapshot: Signal<Snapshot> | undefined;
 
 /** The latest snapshot; reading it subscribes. */
 export function state(): Snapshot {

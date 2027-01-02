@@ -119,17 +119,11 @@ jobs:
       - name: Require native NSH backends
         run: python scripts/check-native-runtime.py
 
-      - name: Setup NSH
-        uses: native-shell/setup-nsh@v1
-        with:
-          version: v0.12.0
-
-      - name: Bundle the TSX interface
+      - name: Compile the TSX interface with nshs
         # Both binaries embed it through OMASEND_BUNDLE.
-        shell: bash
         run: |
-          nsh build --release -o .nsh/interface
-          echo "OMASEND_BUNDLE=$PWD/.nsh/interface" >> "$GITHUB_ENV"
+          python scripts/build-interface.py -o .nsh/interface --release --target ${{ matrix.target }}
+          echo "OMASEND_BUNDLE=$(python -c 'import os; print(os.path.abspath(".nsh/interface"))')" >> "$GITHUB_ENV"
 
       - name: Build release
         run: cargo build --manifest-path ext/omasend/Cargo.toml --locked --release --bin omasend --target ${{ matrix.target }}
@@ -194,7 +188,7 @@ jobs:
           - os: ubuntu-24.04
             platform: android
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 90
+    timeout-minutes: 150
     env:
       # onig_sys needs ___chkstk_darwin, which the iOS linker only provides
       # from iOS 13; without this the link defaults to iOS 10.0 and fails.
@@ -239,11 +233,15 @@ jobs:
         with:
           workspaces: ext/omasend -> target
           key: mobile-${{ matrix.platform }}
-      - name: Setup NSH
-        uses: native-shell/setup-nsh@v1
-        with:
-          version: v0.12.0
-          components: ${{ matrix.platform }}
+      - name: Build the NSH CLI
+        # At the commit the app's NSH crates are pinned to. Only the CLI is
+        # built without LTO, which its speed does not need.
+        env:
+          CARGO_PROFILE_RELEASE_LTO: 'off'
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+        run: |
+          scripts/setup-nightly.sh
+          echo "$PWD/.nsh/bin" >> "$GITHUB_PATH"
       - name: Test Android packaging
         if: matrix.platform == 'android'
         run: python scripts/test-android.py

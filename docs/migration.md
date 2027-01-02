@@ -10,7 +10,7 @@ the resolved dependency graph in CI, including all application features.
 Product parity and platform verification remain in progress.
 
 ```sh
-nsh dev
+nsh dev --nshs
 cargo test --locked --features ui-tests --lib
 cargo test --locked --no-default-features
 cargo clippy --locked --all-targets --all-features -- -D warnings
@@ -91,9 +91,10 @@ area. NSH's native backends retain system window controls and handle dragging an
 platform double-click behavior. Reactive left/right insets keep application
 content clear of those controls, including fullscreen changes. Buttons explicitly
 opt out of dragging. The Rust desktop API is contributed upstream in [NSH PR #92](https://github.com/longbridge/nsh/pull/92).
-PR #92 has merged. Omasend depends on upstream git source;
-`Cargo.lock` records the resolved commit. It must not vendor or locally patch NSH.
-No JavaScript runtime is enabled.
+PR #92 has merged. Omasend takes every NSH crate from one commit of NSH's own
+repository (`[patch.crates-io]` in `ext/omasend/Cargo.toml`), since nshs is not in
+a published release yet. It must not vendor or locally patch NSH.
+No JavaScript engine is enabled: nshs runs the interface.
 
 ## NSH upstream API update
 
@@ -108,7 +109,7 @@ roots receive `Tokens`, dialogs use `nsh_base::dialog`, and read-only inputs use
 and press events use down/up names. The existing 46 library/UI tests pass with
 these APIs, including the real HTTPS round trip and reduced-motion checks.
 
-Use `nsh dev` from the repository root for native development and automatic
+Use `nsh dev --nshs` from the repository root for native development and automatic
 rebuilding when Rust sources change. The engine and channel dependencies used
 only by tests are dev dependencies, so the CLI can resolve the app's Git source
 without mistaking a disabled optional engine for a crates.io dependency.
@@ -256,7 +257,7 @@ opens links with UIApplication, and shares received files with the system share
 sheet. Received files live in the sandbox's Documents/Received directory. The
 packaging helper adds local network permission and Files visibility before final
 signing. Menu sublevels provide a Back row on touch devices. Desktop self-update
-and Exit items are hidden on phones. Use `nsh dev --target ios` for development
+and Exit items are hidden on phones. Use `nsh dev --nshs --target ios` for development
 and `scripts/ios.py` for signed device installation.
 
 The phone header uses `nsh_base::nav_stack` / `nav_page` and a custom title slot,

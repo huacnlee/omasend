@@ -120,25 +120,27 @@ src/settings/        the menu, preferences and updates
 src/state/           the Rust session's state in TSX, clipboard, preview
 ext/omasend/         the app's Rust, an nshm: LocalSend client and state exported to
                      TSX as `omasend/native`, and the standalone desktop (omasend)
-                     and terminal (omasend-tui) binaries, which embed the TSX bundle
+                     and terminal (omasend-tui) binaries, which embed the
+                     TSX interface, compiled by nshs
 nsh.json             "dependencies": { "omasend": { "path": "ext/omasend" } }
 ```
 
 With a recent stable Rust toolchain and your platform’s development libraries,
-build the pinned NSH CLI (0.12.0) once, then start the native development host,
-which rebuilds on Rust source changes:
+build the pinned NSH CLI (a nightly) once, then start the native development host,
+which rebuilds on Rust source changes. Omasend runs on
+[nshs](https://nsh.dev/docs/nshs), NSH's TypeScript runtime, so pass `--nshs`:
 
 ```sh
 scripts/setup-nightly.sh
 export PATH="$PWD/.nsh/bin:$PATH"
-nsh dev
+nsh dev --nshs
 ```
 
-The standalone binaries embed the bundle `nsh build` writes; build it first and
-name its directory in `OMASEND_BUNDLE`:
+The standalone binaries embed the interface `scripts/build-interface.py` compiles;
+compile it first and name its directory in `OMASEND_BUNDLE`:
 
 ```sh
-nsh build --release -o .nsh/interface
+scripts/build-interface.py -o .nsh/interface --release
 OMASEND_BUNDLE="$PWD/.nsh/interface" cargo build --manifest-path ext/omasend/Cargo.toml --release --bin omasend
 ```
 
@@ -152,7 +154,7 @@ cargo test --manifest-path ext/omasend/Cargo.toml --features ui-tests --lib
 For iPhone UI development, use the iOS simulator host:
 
 ```sh
-nsh dev --target ios
+nsh dev --nshs --target ios
 ```
 
 With Xcode, the `aarch64-apple-ios` Rust target, an Apple Development certificate,

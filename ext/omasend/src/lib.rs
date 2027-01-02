@@ -25,23 +25,26 @@ fn native(registry: &mut nsh_core::element::Registry) {
     registry.module::<api::Omasend>();
 }
 
-/// The TSX interface (`App.tsx`), as `nsh build --release` bundled it: built
-/// in when `OMASEND_BUNDLE` named its output directory at compile time, read
-/// from the `bundle.js` in the directory `OMASEND_BUNDLE` names otherwise.
+/// The TSX interface (`App.tsx`), as `scripts/build-interface.py` compiled it
+/// with nshs: built in when `OMASEND_BUNDLE` named its output directory at
+/// compile time, read from the `interface.nshc` in the directory
+/// `OMASEND_BUNDLE` names otherwise.
 #[cfg(feature = "ui")]
 pub fn interface() -> anyhow::Result<nsh_engine::Bundle> {
+    use anyhow::Context;
     #[cfg(omasend_bundle)]
-    let code = include_str!(env!("OMASEND_BUNDLE_JS")).to_owned();
+    let code: &'static [u8] = include_bytes!(env!("OMASEND_INTERFACE"));
     #[cfg(not(omasend_bundle))]
     let code = {
-        use anyhow::Context;
         let dir = std::env::var_os("OMASEND_BUNDLE").context(
-            "This build has no interface: set OMASEND_BUNDLE to the output of `nsh build --release`",
+            "This build has no interface: set OMASEND_BUNDLE to the output of `scripts/build-interface.py`",
         )?;
-        let file = std::path::Path::new(&dir).join("bundle.js");
-        std::fs::read_to_string(&file).with_context(|| format!("Cannot read {}", file.display()))?
+        let file = std::path::Path::new(&dir).join("interface.nshc");
+        std::fs::read(&file).with_context(|| format!("Cannot read {}", file.display()))?
     };
-    Ok(nsh_engine::Bundle::source(code).with_app_id(Some("com.huacnlee.omasend")))
+    Ok(nsh_engine::Bundle::nshs_package(code)
+        .context("The interface is not one this build's nshs compiled")?
+        .with_app_id(Some("com.huacnlee.omasend")))
 }
 
 /// The native modules the interface imports: NSH's, nsh-omarchy's,
